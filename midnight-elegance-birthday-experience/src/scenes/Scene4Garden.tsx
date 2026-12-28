@@ -304,6 +304,18 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
     };
   }, []);
 
+  /* While a message card (or the bouquet) is open, the persistent music
+     pill and scene navigation step aside: on narrow phones they would
+     otherwise cover the card's close button and lower text. The song
+     keeps playing; both return the moment the card closes. */
+  useEffect(() => {
+    const open = selected !== null || bouquetOpen;
+    document.documentElement.classList.toggle("s4-card-open", open);
+    return () => {
+      document.documentElement.classList.remove("s4-card-open");
+    };
+  }, [selected, bouquetOpen]);
+
   useEffect(
     () => () => {
       bloomTimers.current.forEach((t) => window.clearTimeout(t));
@@ -685,6 +697,7 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
             <button className="s4-card-x" onClick={closeCard} aria-label="Close message">
               <span aria-hidden="true">×</span>
             </button>
+            <div className="s4-card-scroll">
             <div className="s4-modal-flower" style={{ width: "min(54%, 250px)", aspectRatio: 1, margin: "2px auto 2px" }}>
               <RealFlower kind={selectedKind} className="s4-real-modal" />
             </div>
@@ -703,6 +716,7 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
             <span className="muted s4-card-footer" style={{ fontSize: "0.62rem", letterSpacing: "0.22em" }}>
               FLOWER {selected + 1} OF {flowers.length}
             </span>
+            </div>
           </div>
         </div>
       )}
@@ -724,6 +738,7 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
             <button className="s4-card-x" onClick={closeBouquet} aria-label="Close bouquet">
               <span aria-hidden="true">×</span>
             </button>
+            <div className="s4-card-scroll s4-bouquet-scroll">
             <div className="s4-bouquet-stage">
               <span className="s4-bouquet-halo" aria-hidden="true" />
               {Array.from({ length: 18 }).map((_, k) => (
@@ -779,6 +794,7 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
             <button className="btn s4-bouquet-return" onClick={closeBouquet}>
               Return to the garden
             </button>
+            </div>
           </div>
         </div>
       )}

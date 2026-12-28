@@ -125,7 +125,7 @@ export const config = {
     "Take your time. There is something special waiting in every moment.",
 
   /* ---------- Scene 2 ---------- */
-  heading: "HAPPY BIRTHDAY",
+  heading: "Happy Birthday, Vinny",
   subheading: "Today, the spotlight belongs to you.",
   birthdayMessage: "Happy Birthday, Vinny.\n\nToday is a little reminder of how special you are and how grateful I am to have you in my life. Some people make ordinary moments feel memorable, and you are one of those people. I'm grateful for the laughter, the memories we've shared, and all the little moments that have made our relationship more meaningful.\n\nI hope this new chapter of your life brings you the happiness you deserve, beautiful memories you will cherish, dreams that come true, and countless reasons to smile. I hope you never forget how valued you are, how much you have to offer, and how deserving you are of all the good things life has waiting for you.\n\nNo matter where life takes us, I hope there will always be more memories to make, more laughter to share, and more moments worth looking back on.\n\nToday, I hope you feel celebrated, appreciated, and genuinely happy.\n\nYou deserve a beautiful birthday and an even more beautiful year ahead.\n\nHappy Birthday, my Vinny.",
   revealButton: "Let's make some memories",
@@ -340,8 +340,8 @@ export const config = {
     "[A meaningful personal message for the keepsake — one or two lines you want her to keep forever.]",
   /** Favourite photograph used in the artwork and PDF. Path in /public, or "" to use the rose artwork instead. */
   favouritePhoto: "",
-  keepButton: "Keep this memory",
-  restartButton: "Experience it again",
+  keepButton: "Keep This Memory",
+  restartButton: "Experience It Again",
 
   /* ---------- Music ----------
    * The birthday soundtrack (public/audio/). BASE_URL keeps the path

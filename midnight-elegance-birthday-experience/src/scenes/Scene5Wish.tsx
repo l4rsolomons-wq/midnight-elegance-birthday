@@ -206,7 +206,7 @@ export default function Scene5Wish({ progress, update, go, wishFreshEntry }: Sce
         ))}
       </div>
 
-      <div className="scene-inner s5-inner" style={{ position: "relative", zIndex: 2 }}>
+      <div className={`scene-inner s5-inner${finished ? " is-finished" : ""}`} style={{ position: "relative", zIndex: 2 }}>
         <p className="lead fade-in d1">{config.wishInstruction}</p>
         <p className="body-text s5-prompt fade-in d2">{config.wishPrompt}</p>
 
@@ -308,7 +308,7 @@ export default function Scene5Wish({ progress, update, go, wishFreshEntry }: Sce
           )}
         </div>
 
-        <div className="s5-wish-message" aria-live="polite">
+        <div className={`s5-wish-message${finished ? " is-centered" : ""}`} aria-live="polite">
           {stage === "idle" && (
             <>
               <p className="muted">Tap the star when you are ready.</p>

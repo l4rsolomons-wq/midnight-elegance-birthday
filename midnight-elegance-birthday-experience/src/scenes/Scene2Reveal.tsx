@@ -103,8 +103,6 @@ export default function Scene2Reveal({ go }: SceneProps) {
       <div className="scene-inner rg-inner">
         <p className="eyebrow rg-eyebrow">{config.birthdayDate}</p>
 
-        <h2 className="title rg-name">{config.name}</h2>
-
         <h1 className="display gold rg-heading">{config.heading}</h1>
 
         <div className="hairline rg-rule" aria-hidden="true" />

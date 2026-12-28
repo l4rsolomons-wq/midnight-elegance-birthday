@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SceneProps } from "../lib/storage";
 import { config } from "../config";
-import { buildKeepsakePdf } from "../lib/pdf";
+import { buildKeepsakePng } from "../lib/keepsakeImage";
 import { usePrefersReducedMotion, useTimeouts } from "../lib/hooks";
 import { vars } from "../components/Botanicals";
 import clusterBL from "../assets/scene2/garden-bl.webp";
@@ -38,43 +38,56 @@ const MOTES = Array.from({ length: 24 }, (_, i) => ({
 export default function Scene6Keepsake({ onRestart }: SceneProps) {
   const reduced = usePrefersReducedMotion();
   const [phase, setPhase] = useState<"veil" | "reveal" | "done">(() => (reduced ? "done" : "veil"));
+  /* The keepsake options wait until the reveal has been enjoyed for a few
+     seconds; under reduced motion there is no veil, so they are simply
+     there from the start. */
+  const [showOptions, setShowOptions] = useState(reduced);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const schedule = useTimeouts();
 
-  // The veiled message rests long enough to be read, then dissolves into the reveal
+  // The veiled message rests long enough to be read, then dissolves into the reveal;
+  // the options follow a few seconds after the reveal settles (done + ~4.5s).
   useEffect(() => {
     if (reduced) return;
     schedule(() => setPhase("reveal"), 4000);
     schedule(() => setPhase("done"), 5000);
+    schedule(() => setShowOptions(true), 9500);
     // schedule() is stable across renders
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduced]);
+
+  /* The scene navigation steps aside once the options arrive, so the
+     final reveal rests undisturbed; it returns on the way back. */
+  useEffect(() => {
+    document.documentElement.classList.toggle("s6-options-open", showOptions);
+    return () => {
+      document.documentElement.classList.remove("s6-options-open");
+    };
+  }, [showOptions]);
 
   const keepMemory = async () => {
     if (busy) return;
     setBusy(true);
     setNotice(null);
     try {
-      const blob = await buildKeepsakePdf({
+      const blob = await buildKeepsakePng({
         name: config.name,
         date: config.birthdayDate,
-        greeting: `Happy birthday, ${config.name}`,
         message:
           "Today, we celebrate you — your kind heart, your strength, your warmth and the incredible person you are. I'm so grateful for you, and I love you, always.",
         finalLine: "I love you.",
-        signature: "",
         cardImageUrl: keepsakeCard,
       });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "a-night-written-in-flowers-keepsake.pdf";
+      a.download = "vinny-birthday-keepsake.png";
       document.body.appendChild(a);
       a.click();
       a.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 5000);
-      setNotice("Your keepsake has been downloaded.");
+      setNotice("Your keepsake picture has been downloaded.");
     } catch {
       setNotice("Sorry, the keepsake could not be created. Please try again.");
     } finally {
@@ -136,32 +149,40 @@ export default function Scene6Keepsake({ onRestart }: SceneProps) {
       )}
 
       {phase !== "veil" && (
-        <div className="scene-inner s6-inner">
-          <section className="s6-print" aria-label={`Birthday keepsake for ${config.name}`}>
-            <figure className="s6-card-frame s6-rise" style={{ animationDelay: "0.35s" }}>
+        <>
+          {/* The birthday reveal: her portrait fills the screen, sharp at
+              its natural aspect over a soft blurred extension of itself,
+              so nothing is cropped and no bars appear. */}
+          <div className="s6-reveal">
+            <img className="s6-reveal-blur" src={keepsakeCard} alt="" aria-hidden="true" />
+            <div className="s6-reveal-scrim" aria-hidden="true" />
+            <figure className="s6-reveal-frame">
               <img
-                className="s6-card-image"
+                className="s6-reveal-image"
                 src={keepsakeCard}
-                alt={`Birthday keepsake card for ${config.name}: deep burgundy roses and gold foliage framing her portrait, closing with the words \u201cI love you.\u201d`}
+                alt={`Birthday keepsake for ${config.name}: deep burgundy roses and gold foliage framing her portrait, closing with the words "I love you."`}
               />
             </figure>
-          </section>
-
-          <div className="btn-row s6-actions s6-rise" style={{ animationDelay: "1.3s" }}>
-            <button className="btn solid s6-keep" onClick={keepMemory} disabled={busy}>
-              {busy ? "Preparing…" : config.keepButton}
-            </button>
-            <button className="btn s6-again" onClick={onRestart}>
-              {config.restartButton}
-            </button>
           </div>
 
-          {notice && (
-            <p className="muted s6-notice" role="status">
-              {notice}
-            </p>
+          {showOptions && (
+            <div className="s6-options s6-rise">
+              {notice && (
+                <p className="muted s6-notice" role="status">
+                  {notice}
+                </p>
+              )}
+              <div className="btn-row s6-actions">
+                <button className="btn solid s6-keep" onClick={keepMemory} disabled={busy}>
+                  {busy ? "Preparing…" : config.keepButton}
+                </button>
+                <button className="btn s6-again" onClick={onRestart}>
+                  {config.restartButton}
+                </button>
+              </div>
+            </div>
           )}
-        </div>
+        </>
       )}
     </>
   );

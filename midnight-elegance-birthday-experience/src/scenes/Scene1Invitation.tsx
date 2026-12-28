@@ -149,16 +149,17 @@ export default function Scene1Invitation({ music, go, onBurst }: SceneProps) {
             <div className="inv-actions">
               <div className="btn-row">
                 {music.hasTrack && (
-                  /* aria-disabled rather than disabled, so keyboard focus survives the press */
                   <button
                     className="btn inv-music"
-                    onClick={music.playing ? undefined : music.start}
-                    aria-disabled={music.playing}
+                    onClick={music.toggle}
+                    aria-pressed={music.playing}
+                    aria-label={music.playing ? "Pause music" : "Play music"}
                   >
-                    {music.playing ? "Music playing" : "Play the music"}
+                    <span className="inv-music-note" aria-hidden="true">♪</span>
+                    {music.playing ? "Music playing" : "Play music"}
                   </button>
                 )}
-                <button ref={continueRef} className="btn solid inv-continue" onClick={continueOn}>
+                <button ref={continueRef} className="btn inv-continue" onClick={continueOn}>
                   Continue
                 </button>
               </div>
