@@ -123,7 +123,7 @@ html[data-moon="off"] .ambient .moon-halo {
   gap: clamp(12px, 2.6vw, 28px) clamp(14px, 3vw, 34px);
   align-items: start;
 }
-.s4 .flower-card { transition: transform 0.6s var(--ease), background 0.6s var(--ease), border-color 0.6s var(--ease); }
+.s4 .flower-card { touch-action: manipulation; transition: transform 0.6s var(--ease), background 0.6s var(--ease), border-color 0.6s var(--ease); }
 .s4 .flower-card:nth-child(1) { margin-top: 20px; transform: rotate(-1deg); }
 .s4 .flower-card:nth-child(2) { margin-top: -4px; transform: rotate(0.5deg); }
 .s4 .flower-card:nth-child(3) { margin-top: 26px; transform: rotate(1deg); }
@@ -245,6 +245,24 @@ html[data-moon="off"] .ambient .moon-halo {
   0% { opacity: 0.25; transform: scale(0.7); }
   45% { opacity: 1; transform: scale(1.18); }
   100% { opacity: 0.55; transform: scale(1); }
+}
+/* Bloom finished, message not yet read: a gentle, unmistakable invitation
+   to tap and read. Transform/opacity only; it calms down once read, and
+   stills entirely under reduced motion (below). */
+.s4 .flower-card.is-available:not(.is-read) .state {
+  color: #f0dcb0;
+  animation: s4ReadCue 2.4s ease-in-out infinite;
+}
+@keyframes s4ReadCue {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+.s4 .flower-card.is-available:not(.is-read) .flower-glow-ring {
+  animation: pulseGoldStrong 2.4s ease-in-out infinite;
+}
+@keyframes pulseGoldStrong {
+  0%, 100% { transform: scale(0.94); opacity: 0.65; }
+  50% { transform: scale(1.16); opacity: 1; }
 }
 /* Delicate petals drifting free during the bloom */
 .s4-drift {
@@ -426,32 +444,37 @@ html[data-moon="off"] .ambient .moon-halo {
   flex: 0 0 auto;
 }
 .s4-overlay .message-card .muted { letter-spacing: 0.22em; color: rgba(154, 167, 201, 0.6); }
+/* Comfortable 48px touch target on its own dark-gold disc, so the close
+   control reads as a button at a glance — never a stray glyph. */
 .s4-overlay .s4-card-x {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 40px;
-  height: 40px;
+  top: 14px;
+  right: 14px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   padding: 0;
   margin: 0;
-  background: transparent;
-  border: none;
+  background: rgba(9, 12, 26, 0.78);
+  border: 1px solid rgba(216, 185, 122, 0.6);
   border-radius: 50%;
-  color: rgba(216, 185, 122, 0.75);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 244, 214, 0.14);
+  color: #ecd9ae;
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: 27px;
   font-weight: 400;
   line-height: 1;
   cursor: pointer;
+  touch-action: manipulation;
   z-index: 3;
-  transition: color 0.35s var(--ease), transform 0.45s var(--ease), background 0.35s var(--ease);
+  transition: color 0.35s var(--ease), transform 0.45s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease);
 }
 .s4-overlay .s4-card-x:hover {
-  color: #f3e2b3;
-  background: rgba(216, 185, 122, 0.08);
-  transform: rotate(90deg);
+  color: #fff3d6;
+  background: rgba(216, 185, 122, 0.22);
+  border-color: rgba(236, 217, 174, 0.95);
+  transform: scale(1.07);
 }
 .s4-overlay .s4-card-x:focus-visible {
   outline: 1px solid rgba(236, 217, 174, 0.9);
@@ -587,7 +610,7 @@ html[data-moon="off"] .ambient .moon-halo {
   }
   .s4-overlay .s4-msg-text { text-align: center; }
   .s4-overlay .s4-msg-logo { width: 48px; height: 48px; }
-  .s4-overlay .s4-card-x { width: 44px; height: 44px; }
+  .s4-overlay .s4-card-x { width: 48px; height: 48px; }
 }
 @media (max-width: 560px) {
   .s4 .flower-grid {
@@ -636,6 +659,10 @@ html[data-moon="off"] .ambient .moon-halo {
   .s4-overlay .message-card, .s4-overlay .s4-modal-flower,
   .s4-overlay .s4-card-title, .s4-overlay .s4-card-scripture { animation: none !important; }
   .s4-overlay .s4-card-x { transition: none; }
+  .s4 .flower-card.is-available .state,
+  .s4 .flower-card.is-available .flower-glow-ring {
+    animation: none !important;
+  }
 }
 
 /* ---------- All six open: the garden softly illuminates ---------- */
@@ -700,29 +727,32 @@ html[data-moon="off"] .ambient .moon-halo {
 .s4-bouquet-overlay.is-closing { animation: s4OverlayOut 0.36s ease-in both; }
 .s4-bouquet-overlay .s4-card-x {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 40px;
-  height: 40px;
+  top: 14px;
+  right: 14px;
+  width: 48px;
+  height: 48px;
   display: grid;
   place-items: center;
   padding: 0;
   margin: 0;
-  background: transparent;
-  border: none;
+  background: rgba(9, 12, 26, 0.78);
+  border: 1px solid rgba(216, 185, 122, 0.6);
   border-radius: 50%;
-  color: rgba(216, 185, 122, 0.75);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 244, 214, 0.14);
+  color: #ecd9ae;
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: 27px;
   line-height: 1;
   cursor: pointer;
+  touch-action: manipulation;
   z-index: 6;
-  transition: color 0.35s var(--ease), transform 0.45s var(--ease), background 0.35s var(--ease);
+  transition: color 0.35s var(--ease), transform 0.45s var(--ease), background 0.35s var(--ease), border-color 0.35s var(--ease);
 }
 .s4-bouquet-overlay .s4-card-x:hover {
-  color: #f3e2b3;
-  background: rgba(216, 185, 122, 0.08);
-  transform: rotate(90deg);
+  color: #fff3d6;
+  background: rgba(216, 185, 122, 0.22);
+  border-color: rgba(236, 217, 174, 0.95);
+  transform: scale(1.07);
 }
 .s4-bouquet-overlay .s4-card-x:focus-visible {
   outline: 1px solid rgba(236, 217, 174, 0.9);
@@ -951,7 +981,7 @@ html[data-moon="off"] .ambient .moon-halo {
 
 @media (max-width: 680px) {
   .s4-bouquet-stage { aspect-ratio: 4 / 5; width: min(66%, 270px); }
-  .s4-bouquet-overlay .s4-card-x { width: 44px; height: 44px; }
+  .s4-bouquet-overlay .s4-card-x { width: 48px; height: 48px; }
   .s4-bouquet-chip { padding: 9px 13px; font-size: 0.76rem; }
 }
 
