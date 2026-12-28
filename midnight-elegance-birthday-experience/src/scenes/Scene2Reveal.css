@@ -186,13 +186,13 @@ html[data-moon="off"] .ambient .moon-halo {
 }
 
 .rg-heading {
-  font-size: clamp(1.35rem, 5vw, 2.55rem);
-  line-height: 1.15;
-  letter-spacing: 0.22em;
-  margin-right: -0.22em;
+  font-size: clamp(1.55rem, 6.2vw, 2.9rem);
+  line-height: 1.18;
+  letter-spacing: 0.04em;
+  margin-right: -0.04em;
   margin-top: 0.1em;
   color: var(--gold);
-  animation: rgHeading 2.1s var(--ease) 2.3s backwards;
+  animation: rgHeading 2.1s var(--ease) 1.6s backwards;
 }
 @keyframes rgHeading {
   0% { opacity: 0; transform: translateY(10px); }
@@ -341,7 +341,7 @@ html[data-moon="off"] .ambient .moon-halo {
   .scene:has(> .rg-inner) { padding-top: 36px; padding-bottom: calc(var(--nav-h) + 12px); }
   .rg-inner { gap: 8px; }
   .rg-name { font-size: clamp(1.8rem, 9vw, 2.15rem); }
-  .rg-heading { font-size: clamp(1.15rem, 6vw, 1.5rem); letter-spacing: 0.18em; margin-right: -0.18em; }
+  .rg-heading { font-size: clamp(1.4rem, 7.4vw, 1.85rem); letter-spacing: 0.04em; margin-right: -0.04em; }
   .rg-sub { font-size: 1rem; }
   .rg-card { padding: 16px 16px; background-size: 50px 50px, 50px 50px, 50px 50px, 50px 50px, auto, auto, auto; }
   .rg-card-p { font-size: 0.82rem; line-height: 1.5; }
@@ -352,7 +352,7 @@ html[data-moon="off"] .ambient .moon-halo {
   .rg-ur { width: 26vw; }
   .rg-inner { gap: clamp(8px, 1.6vh, 14px); }
   .rg-name { font-size: clamp(1.8rem, 9vh, 2.8rem); }
-  .rg-heading { font-size: clamp(1.05rem, 4.8vh, 1.5rem); }
+  .rg-heading { font-size: clamp(1.15rem, 5.2vh, 1.6rem); }
   .rg-sub { font-size: clamp(1.05rem, 4.4vh, 1.3rem); }
   .rg-card { padding: clamp(12px, 2.4vh, 20px); max-width: 720px; }
   .rg-card-p { font-size: clamp(0.78rem, 2.2vh, 0.9rem); line-height: 1.45; }

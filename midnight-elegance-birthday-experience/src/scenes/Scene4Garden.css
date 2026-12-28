@@ -341,8 +341,12 @@ html[data-moon="off"] .ambient .moon-halo {
     0 0 42px rgba(216, 185, 120, 0.07),
     inset 0 1px 0 rgba(255, 244, 214, 0.12);
   padding: clamp(24px, 4.5vw, 36px) clamp(20px, 4vw, 34px) clamp(20px, 3.5vw, 28px);
-  max-height: 92dvh;
-  gap: 10px;
+  /* The frame always fits the viewport (safe-area overlay padding below);
+     long messages scroll inside .s4-card-scroll instead, so the card
+     edges — and the close button — can never crop off-screen. */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
   animation: s4CardIn 0.85s var(--ease) both;
 }
 .s4-overlay .message-card::before {
@@ -367,6 +371,51 @@ html[data-moon="off"] .ambient .moon-halo {
   z-index: 2;
 }
 .s4-overlay .message-card > * { position: relative; z-index: 1; }
+/* Safe-area aware overlay padding: the card frame (bounded by the
+   max-height above) always lives inside the visible viewport. */
+.overlay.s4-overlay, .overlay.s4-bouquet-overlay {
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+}
+/* Internal scroll region: the close button sits on the fixed frame,
+   outside this scroller, so it stays reachable even mid-scroll. */
+.s4-overlay .s4-card-scroll, .s4-bouquet-card .s4-card-scroll {
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(216, 185, 120, 0.45) transparent;
+}
+.s4-overlay .s4-card-scroll::-webkit-scrollbar, .s4-bouquet-card .s4-card-scroll::-webkit-scrollbar { width: 4px; }
+.s4-overlay .s4-card-scroll::-webkit-scrollbar-thumb, .s4-bouquet-card .s4-card-scroll::-webkit-scrollbar-thumb {
+  background: rgba(216, 185, 120, 0.45);
+  border-radius: 4px;
+}
+/* Modal focus: persistent chrome steps aside while a card is open, so
+   nothing can cover the close button or the message on small phones. */
+html.s4-card-open .music,
+html.s4-card-open .nav,
+html.s4-card-open .nav-hint {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
+}
+/* Short viewports: the portrait yields space first — text never shrinks. */
+@media (max-height: 760px) {
+  .s4-overlay .s4-modal-flower { width: min(36%, 172px) !important; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .s4-overlay .s4-modal-flower { width: min(26%, 124px) !important; }
+  .s4-overlay .message-card { padding-block: 16px; }
+}
 @keyframes s4CardIn {
   from { opacity: 0; transform: translateY(16px) scale(0.985); }
   to { opacity: 1; transform: none; }
@@ -681,9 +730,11 @@ html[data-moon="off"] .ambient .moon-halo {
   position: relative;
   isolation: isolate;
   width: min(94vw, 780px);
-  max-height: 94dvh;
-  overflow-y: auto;
-  overflow-x: hidden;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   text-align: center;
   background:
     radial-gradient(circle at 21px 21px, rgba(216, 185, 120, 0.5) 1.4px, transparent 2.6px),
