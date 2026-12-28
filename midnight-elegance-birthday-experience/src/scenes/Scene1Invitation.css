@@ -281,7 +281,15 @@
     linear-gradient(180deg, rgba(24, 3, 12, 0.28), transparent 45%),
     linear-gradient(rgba(8, 2, 6, 0.42), rgba(8, 2, 6, 0.42)),
     var(--lining) center / cover;
-  transform: rotateX(180deg);
+  /* Pre-rotated about the VERTICAL axis, not flipped about its centre.
+     The triangle is symmetric about that axis, so the lining keeps the
+     outer face's exact placement while its front faces away (and is
+     backface-hidden) while closed. As the hinge swing passes 90deg the
+     lining's front turns to the viewer, and at rest (178deg) its apex
+     points UP away from the hinge — the correct orientation for a flap
+     opened upward. (A rotateX(180deg) centre-flip here landed the
+     lining apex-down above the envelope: an upside-down flap.) */
+  transform: rotateY(180deg);
 }
 .inv.is-open .inv-flap {
   transform: perspective(1200px) rotateX(178deg);
