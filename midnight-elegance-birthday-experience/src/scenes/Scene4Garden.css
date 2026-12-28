@@ -403,7 +403,8 @@ html[data-moon="off"] .ambient .moon-halo {
    nothing can cover the close button or the message on small phones. */
 html.s4-card-open .music,
 html.s4-card-open .nav,
-html.s4-card-open .nav-hint {
+html.s4-card-open .nav-hint,
+html.s4-card-open .nav-dots {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s var(--ease);
@@ -1031,9 +1032,30 @@ html.s4-card-open .nav-hint {
 }
 
 @media (max-width: 680px) {
-  .s4-bouquet-stage { aspect-ratio: 4 / 5; width: min(66%, 270px); }
+  /* Compact mobile bouquet: the whole card — illustration, message,
+     references, chips and Return button — fits the viewport height
+     (100dvh-bounded) without internal scrolling, even at 360x640.
+     The stage is capped by viewport height as well as width so short
+     screens shrink the artwork proportionally instead of pushing the
+     text out of the card. */
+  .s4-bouquet-overlay .s4-bouquet-card { padding: 11px 16px 9px; }
+  .s4-bouquet-card .s4-card-scroll { gap: 5px; }
+  .s4-bouquet-stage { aspect-ratio: 4 / 5; width: min(58%, 220px); width: min(58%, 220px, 26dvh); }
   .s4-bouquet-overlay .s4-card-x { width: 48px; height: 48px; }
-  .s4-bouquet-chip { padding: 9px 13px; font-size: 0.76rem; }
+  .s4-bouquet-eyebrow { font-size: 0.6rem; letter-spacing: 0.22em; margin-top: 0; }
+  .s4-bouquet-title { font-size: 1.4rem; margin-top: 2px; }
+  .s4-bouquet-card .hairline.s4-bouquet-hairline { margin-top: 6px; }
+  .s4-bouquet-message { font-size: 0.88rem; line-height: 1.38; margin-top: 6px; }
+  .s4-bouquet-refs { font-size: 0.6rem; line-height: 1.35; margin-top: 5px; }
+  .s4-bouquet-chips { margin-top: 6px; gap: 5px; }
+  .s4-bouquet-chip { padding: 5px 9px; font-size: 0.64rem; letter-spacing: 0.08em; }
+  .s4-bouquet-return { margin-top: 6px; min-height: 44px; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  /* Shortest portrait screens (e.g. 360x640): scale the stage down with
+     the available height so the entire card still fits without scrolling;
+     taller phones keep the roomier 26dvh stage above. */
+  .s4-bouquet-stage { width: min(58%, 220px); width: min(58%, 220px, 19.5dvh); margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
