@@ -441,7 +441,15 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
         <span className="mem3-polaroid">
           <span className="mem3-window">
             {src ? (
-              <img src={src} alt={photos[i].alt || captionFor(i)} draggable={false} loading="lazy" onLoad={measure(i)} />
+              <img
+              src={src}
+              alt={photos[i].alt || captionFor(i)}
+              draggable={false}
+              loading={i < 6 ? "eager" : "lazy"}
+              fetchPriority={i < 6 ? "high" : "low"}
+              decoding="async"
+              onLoad={measure(i)}
+            />
             ) : (
               placeholderFor(i)
             )}
@@ -533,7 +541,7 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
           <figure className="mem3-lb-figure" key={selected}>
             <span className={src ? "mem3-lb-window" : "mem3-lb-window mem3-lb-placeholder"}>
               {src ? (
-                <img src={src} alt={photo.alt || caption} draggable={false} onLoad={measure(selected)} />
+                <img src={src} alt={photo.alt || caption} draggable={false} decoding="async" fetchPriority="high" onLoad={measure(selected)} />
               ) : (
                 placeholderFor(selected)
               )}
