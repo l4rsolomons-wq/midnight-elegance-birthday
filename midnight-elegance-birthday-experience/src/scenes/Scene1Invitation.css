@@ -33,6 +33,15 @@
 @supports (height: 100svh) {
   .inv { --vh: 100svh; }
 }
+/* Track the actually-visible viewport on mobile browsers with dynamic
+   toolbars. The fixed app shell (.app inset: 0) sizes to the layout
+   viewport, which can extend behind browser chrome; anchoring Scene 1 to
+   100dvh keeps the letter, message and controls inside the visible area
+   instead of clipped behind the toolbar. --vh stays svh so the envelope
+   size itself does not jump when chrome shows or hides. */
+@supports (height: 100dvh) {
+  .inv { height: 100dvh; }
+}
 .inv::-webkit-scrollbar { display: none; }
 
 .inv-sr {
@@ -395,8 +404,9 @@
   transition: opacity 1.1s ease-in-out 2.5s;
 }
 .inv.is-open .inv-card::after { opacity: 0.12; }
-/* Rests with its foot still tucked inside the pocket */
-.inv.is-open .inv-card { transform: perspective(1200px) translateY(calc(var(--w) * -0.45)) rotate(-0.25deg); }
+/* Rests fully clear of the pocket edge, so the entire letter — including
+   its bottom border and corner florals — is visible, never clipped. */
+.inv.is-open .inv-card { transform: perspective(1200px) translateY(calc(var(--w) * -0.47)) rotate(-0.25deg); }
 /* Drawn out of the pocket: one unhurried rise and settle. Only on a fresh
    press; a return visit simply rests in the final transform above.
    A single segment with a single easing — the previous three-segment rise
@@ -408,7 +418,7 @@
 }
 @keyframes cardRise {
   from { transform: perspective(1200px) translateY(0) rotate(0deg); }
-  to   { transform: perspective(1200px) translateY(calc(var(--w) * -0.45)) rotate(-0.25deg); }
+  to   { transform: perspective(1200px) translateY(calc(var(--w) * -0.47)) rotate(-0.25deg); }
 }
 
 /* The wording stays unlit until the card lifts, so her name is never seen half-hidden */
@@ -468,7 +478,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(16px, 2.6vh, 26px);
+  gap: clamp(12px, 2vh, 18px);
   visibility: hidden;
 }
 .inv.is-settled .inv-after { visibility: visible; }
@@ -499,12 +509,12 @@
    outline Continue, so the letter stays the focal point. Both keep a
    comfortable 44px touch height while taking far less visual weight. */
 .inv-actions { width: 100%; }
-.inv-actions .btn-row { gap: 10px; }
+.inv-actions .btn-row { gap: 8px; }
 .inv-actions .btn {
   min-height: 44px;
-  padding: 8px 20px;
-  font-size: 0.68rem;
-  letter-spacing: 0.24em;
+  padding: 6px 14px;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -519,7 +529,7 @@
   color: #f3e2b3;
   box-shadow: 0 0 16px rgba(214, 183, 122, 0.18), inset 0 1px 0 rgba(245, 239, 231, 0.08);
 }
-.inv-music-note { font-size: 1.05rem; line-height: 1; }
+.inv-music-note { font-size: 0.95rem; line-height: 1; }
 .inv-actions .inv-music[aria-pressed="true"] .inv-music-note {
   animation: invNotePulse 2.2s ease-in-out infinite;
 }
