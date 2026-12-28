@@ -1,129 +1,129 @@
+import { useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
 import type { SceneProps } from "../lib/storage";
 import { config } from "../config";
-import { Bud, Rose, Sprig, WhiteBloom, vars } from "../components/Botanicals";
-import { HedgeLeft, HedgeRight } from "../components/Silhouettes";
+import clusterBL from "../assets/scene2/garden-bl.webp";
+import clusterUR from "../assets/scene2/garden-ur.webp";
+import petalA from "../assets/scene2/petal-a.webp";
+import petalB from "../assets/scene2/petal-b.webp";
+import "./Scene2Reveal.css";
 
-function generateCelebrate(count: number): CSSProperties[] {
-  const out: CSSProperties[] = [];
-  let s = 7;
-  for (let i = 0; i < count; i++) {
-    s = (s * 9301 + 49297) % 233280;
-    const rnd = s / 233280;
-    const angle = rnd * Math.PI * 2;
-    const dist = 80 + rnd * 200;
-    out.push({
-      position: "absolute",
-      left: 0,
-      top: 0,
-      width: `${2 + rnd * 3}px`,
-      height: `${2 + rnd * 3}px`,
-      borderRadius: "50%",
-      background: rnd > 0.7 ? "#f5efe7" : "#D6B77A",
-      boxShadow: "0 0 10px 2px rgba(214, 183, 122, 0.6)",
-      opacity: 0,
-      animation: `celebrate 2.4s var(--ease) ${2.8 + rnd * 1.8}s forwards`,
-      ...vars({
-        "--cx": `${Math.cos(angle) * dist}px`,
-        "--cy": `${Math.sin(angle) * dist * 0.6}px`,
-      }),
-    } as CSSProperties);
-  }
-  return out;
+/**
+ * Scene 2 — Midnight Rose Garden reveal.
+ * The shared Ambient sky (App.tsx) carries the stars and motes — its moon is
+ * hidden on this route only (see "Moonless in this scene" in the CSS); this scene
+ * adds its own garden layer: photographic rose clusters in the corners, a low mist
+ * bank and individually drifting petals. Everything background is aria-hidden and
+ * pointer-transparent; the card and CTA behave exactly as before.
+ */
+interface GardenPetal {
+  key: number;
+  left: number;
+  size: number;
+  dur: number;
+  delay: number;
+  sway: number;
+  spin: number;
+  peak: number;
+  variant: "a" | "b";
+  img: "a" | "b";
+  far: boolean;
 }
 
-/** Scene 2 — Cinematic Birthday Reveal */
+/** Seeded per-petal deals, so every petal falls on its own path, speed and turn */
+function makePetals(count: number): GardenPetal[] {
+  let s = 12;
+  const rnd = () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+  return Array.from({ length: count }, (_, i) => ({
+    key: i,
+    left: rnd() * 100,
+    size: 15 + rnd() * 24,
+    dur: 17 + rnd() * 16,
+    delay: -rnd() * 32,
+    sway: (rnd() - 0.5) * 230,
+    spin: (150 + rnd() * 320) * (rnd() > 0.5 ? 1 : -1),
+    peak: 0.4 + rnd() * 0.42,
+    variant: i % 2 ? "b" : "a",
+    img: rnd() > 0.42 ? "a" : "b",
+    far: rnd() > 0.68,
+  }));
+}
+
 export default function Scene2Reveal({ go }: SceneProps) {
-  const particles = generateCelebrate(40);
+  const petals = useMemo(() => {
+    const w = typeof window !== "undefined" ? window.innerWidth : 1200;
+    return makePetals(w < 640 ? 7 : w < 1024 ? 10 : 14);
+  }, []);
+
+  // This garden is lit by starlight alone: the shared sky's moon and halo fade
+  // out while Scene 2 is mounted and return untouched in every other scene.
+  useEffect(() => {
+    const page = document.documentElement;
+    page.dataset.moon = "off";
+    return () => {
+      delete page.dataset.moon;
+    };
+  }, []);
+
   return (
     <>
-      <div className="reveal-dusk" aria-hidden="true" />
-      <div className="spotlight" aria-hidden="true" />
-
-      <div className="silhouette left" aria-hidden="true">
-        <HedgeLeft />
-      </div>
-      <div className="silhouette right" aria-hidden="true">
-        <HedgeRight />
-      </div>
-
-      {/* Cinematic sequence: name first, then HAPPY BIRTHDAY */}
-      <div className="scene-inner" style={{ position: "relative", zIndex: 2 }}>
-        <p className="eyebrow fade-in d1" style={{ opacity: 0, animationDelay: "0.3s", animationFillMode: "forwards" }}>
-          {config.birthdayDate}
-        </p>
-
-        <h2
-          className="title cinema-name"
-          style={{
-            fontSize: "clamp(3rem, 12vw, 6.4rem)",
-            letterSpacing: "0.05em",
-            color: "var(--ivory)",
-            fontFamily: "var(--serif)",
-            margin: "0.2em 0 0",
-          }}
-        >
-          {config.name}
-        </h2>
-
-        <h1 className="display gold cinema-heading" style={{ fontSize: "clamp(1.8rem, 7vw, 3.4rem)", letterSpacing: "0.22em", marginTop: "0.2em" }}>
-          {config.heading}
-        </h1>
-
-        <div className="hairline cinema-heading" style={{ opacity: 0, animationDelay: "3.1s" }} />
-
-        <p className="lead cinema-heading" style={{ fontSize: "clamp(1.2rem, 3.4vw, 1.7rem)", opacity: 0, animationDelay: "3.4s" }}>
-          {config.subheading}
-        </p>
-
-        <div
-          className="glass cinema-heading"
-          style={{ padding: "clamp(22px, 4vw, 32px)", maxWidth: 560, opacity: 0, animationDelay: "3.8s" }}
-        >
-          <p className="body-text">{config.birthdayMessage}</p>
+      <div className="rg" aria-hidden="true">
+        <div className="reveal-dusk" />
+        <img className="rg-cluster rg-bl" src={clusterBL} alt="" />
+        <img className="rg-cluster rg-ur" src={clusterUR} alt="" />
+        <div className="rg-mist" />
+        <div className="spotlight" />
+        <div className="rg-petals">
+          {petals.map((p) => (
+            <span
+              key={p.key}
+              className={`rg-petal pv-${p.variant}${p.far ? " far" : ""}`}
+              style={
+                {
+                  left: `${p.left}%`,
+                  width: p.size,
+                  height: p.size,
+                  ["--dur" as string]: `${p.dur}s`,
+                  ["--delay" as string]: `${p.delay}s`,
+                  ["--sway" as string]: `${p.sway}px`,
+                  ["--spin" as string]: `${p.spin}deg`,
+                  ["--po" as string]: p.peak,
+                  backgroundImage: `url(${p.img === "a" ? petalA : petalB})`,
+                } as CSSProperties
+              }
+            />
+          ))}
         </div>
+      </div>
 
-        <div className="celebrate-burst" aria-hidden="true">
-          {particles.map((p, i) => (
-            <span key={i} style={p} />
+      {/* Cinematic sequence: garden settles, then name, heading, message, CTA */}
+      <div className="scene-inner rg-inner">
+        <p className="eyebrow rg-eyebrow">{config.birthdayDate}</p>
+
+        <h2 className="title rg-name">{config.name}</h2>
+
+        <h1 className="display gold rg-heading">{config.heading}</h1>
+
+        <div className="hairline rg-rule" aria-hidden="true" />
+
+        <p className="lead rg-sub">{config.subheading}</p>
+
+        <div className="glass rg-card">
+          <span className="rg-card-sheen" aria-hidden="true" />
+          {config.birthdayMessage.split("\n\n").map((para, i, arr) => (
+            <p
+              key={i}
+              className={`rg-card-p${para === `Happy Birthday, ${config.name}.` ? " rg-card-greet" : ""}${i === arr.length - 1 ? " rg-card-signoff" : ""}`}
+            >
+              {para}
+            </p>
           ))}
         </div>
 
-        {/* Decorative flowers */}
-        <div
-          className="bloom-wrap sway"
-          aria-hidden="true"
-          style={{ left: "-6%", top: "4%", width: "min(34vw, 170px)", opacity: 0.72, zIndex: 1 }}
-        >
-          <Rose className="bloom glow-rose" style={vars({ "--delay": "3.2s" })} />
-        </div>
-        <div
-          className="bloom-wrap sway"
-          aria-hidden="true"
-          style={{ right: "-4%", bottom: "6%", width: "min(32vw, 160px)", opacity: 0.7, zIndex: 1 }}
-        >
-          <WhiteBloom className="bloom glow-gold" style={vars({ "--delay": "4.1s", animationDirection: "reverse" })} />
-        </div>
-        <div
-          className="bloom-wrap"
-          aria-hidden="true"
-          style={{ right: "10%", top: "6%", width: "min(13vw, 60px)", opacity: 0.65, zIndex: 1 }}
-        >
-          <Bud className="bloom" style={vars({ "--delay": "4.6s" })} />
-        </div>
-        <div
-          className="bloom-wrap sway"
-          aria-hidden="true"
-          style={{ left: "6%", bottom: "14%", width: "min(14vw, 60px)", height: "min(38vw, 170px)", opacity: 0.5, zIndex: 1 }}
-        >
-          <Sprig style={{ width: "100%", height: "100%" }} />
-        </div>
-
-        <button
-          className="btn solid cinema-heading"
-          style={{ opacity: 0, animationDelay: "4.4s", marginTop: 8 }}
-          onClick={() => go(2)}
-        >
+        <button className="btn solid rg-cta" onClick={() => go(2)}>
           {config.revealButton}
         </button>
       </div>

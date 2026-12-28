@@ -8,10 +8,10 @@ interface SvgProps {
 /** Builds a style object containing CSS custom properties (e.g. --delay) */
 export const vars = (v: Record<string, string | number>) => v as unknown as CSSProperties;
 
-/** Deep burgundy rose drawn with layered petals */
-export function Rose({ className, style }: SvgProps) {
+/** Rose artwork centred on 0,0, for use inside any SVG with a -50..50 viewBox */
+function RosePaths() {
   return (
-    <svg viewBox="-50 -50 100 100" className={className} style={style} aria-hidden="true">
+    <>
       <path
         d="M-40,2 C-40,-28 -14,-42 0,-32 C14,-42 40,-28 40,2 C40,26 18,38 0,32 C-18,38 -40,26 -40,2Z"
         fill="#4a1227"
@@ -36,6 +36,15 @@ export function Rose({ className, style }: SvgProps) {
         strokeLinecap="round"
       />
       <path d="M-40,2 C-30,30 30,30 40,2" stroke="#D6B77A" strokeOpacity="0.35" strokeWidth="0.6" fill="none" />
+    </>
+  );
+}
+
+/** Deep burgundy rose drawn with layered petals */
+export function Rose({ className, style }: SvgProps) {
+  return (
+    <svg viewBox="-50 -50 100 100" className={className} style={style} aria-hidden="true">
+      <RosePaths />
     </svg>
   );
 }
@@ -114,8 +123,9 @@ export function SealRose() {
   return (
     <svg viewBox="-50 -50 100 100" aria-hidden="true">
       <circle r="44" fill="none" stroke="#5c4120" strokeWidth="2" strokeDasharray="3 3" />
+      {/* Drawn directly: a nested <svg> would be offset from the seal's centre */}
       <g transform="scale(0.85)">
-        <Rose />
+        <RosePaths />
       </g>
     </svg>
   );

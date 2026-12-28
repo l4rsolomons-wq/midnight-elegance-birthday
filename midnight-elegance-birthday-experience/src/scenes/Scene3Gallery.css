@@ -1,0 +1,536 @@
+/* ==========================================================
+   SCENE 3 — PHOTO MEMORIES: THE MIDNIGHT POLAROID COLLAGE
+   Thirty-six keepsakes as warm ivory Polaroids, layered and
+   overlapping on the Midnight Elegance night of Scenes 1-2.
+   The backdrop is Scene 1's shared midnight rose garden
+   (RoseBackdrop), with the shared Ambient petals drifting over it.
+   Everything is scoped
+   under .mem3, so no other scene is affected.
+   ========================================================== */
+
+/* ---------- Wider stage for the collage (Scene 3 only) ---------- */
+
+.scene-inner.mem3-wide { max-width: 1240px; }
+
+/* The rose backdrop is the shared RoseBackdrop component (components/RoseBackdrop.css). */
+
+/* ---------- The collage: an overlapping grid of Polaroids ---------- */
+
+.mem3-collage {
+  position: relative;
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: clamp(2px, 0.55vw, 9px);
+  row-gap: 0;
+  align-items: start;
+  padding: clamp(16px, 2.4vw, 28px) clamp(10px, 1.6vw, 20px) clamp(22px, 3vw, 36px);
+}
+.mem3-tile {
+  position: relative;
+  z-index: var(--z, 1);
+  display: block;
+  width: 113%;
+  margin-left: -6.5%;
+  margin-bottom: -22px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate3d(var(--shift, 0px), var(--lift, 0px), 0) rotate(var(--tilt, 0deg)) scale(var(--scale, 1));
+  transform-origin: center;
+  transition: transform 0.6s var(--ease);
+}
+.mem3-tile:nth-child(4n) { margin-bottom: -32px; }
+.mem3-tile:nth-child(3n) { margin-bottom: -16px; }
+.mem3-tile.is-selected { z-index: 40; }
+.mem3-tile:focus-visible { outline: none; }
+.mem3-tile:focus-visible {
+  z-index: 60;
+  transform: translate3d(var(--shift, 0px), calc(var(--lift, 0px) - 8px), 0) rotate(var(--tilt-h, 0deg)) scale(var(--scale-h, 1.05));
+}
+@media (hover: hover) {
+  .mem3-tile:hover {
+    z-index: 60;
+    transform: translate3d(var(--shift, 0px), calc(var(--lift, 0px) - 8px), 0) rotate(var(--tilt-h, 0deg)) scale(var(--scale-h, 1.05));
+  }
+  .mem3-tile:hover .mem3-polaroid {
+    box-shadow:
+      0 0 0 2px rgba(236, 217, 174, 0.75),
+      0 0 30px rgba(214, 183, 122, 0.22),
+      0 30px 48px -12px rgba(0, 0, 0, 0.72),
+      0 8px 18px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75),
+      inset 0 0 0 1px rgba(122, 92, 52, 0.16);
+  }
+  .mem3-tile:hover .mem3-window img { transform: scale(1.04); }
+}
+.mem3-tile:active { filter: brightness(1.03); }
+
+/* The Polaroid print itself: warm ivory border, handwritten caption strip */
+.mem3-polaroid {
+  position: relative;
+  display: block;
+  border-radius: 3px;
+  padding: clamp(8px, 1.1vw, 12px) clamp(8px, 1.1vw, 12px) 0;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(168deg, #fbf5e9 0%, #f6eeda 55%, #efe3cb 100%);
+  box-shadow:
+    0 18px 30px -10px rgba(0, 0, 0, 0.62),
+    0 5px 12px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px rgba(122, 92, 52, 0.16);
+  transition: box-shadow 0.6s var(--ease);
+  animation: mem3TileIn 0.75s var(--ease) both;
+  animation-delay: var(--delay, 0s);
+}
+/* A strip of translucent gilt tape on some prints, as if pinned by hand */
+.mem3-tile.is-taped .mem3-polaroid::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 42%;
+  height: clamp(14px, 1.8vw, 20px);
+  transform: translateX(-50%) rotate(var(--tape, -3deg));
+  background: linear-gradient(100deg, rgba(232, 214, 170, 0.62), rgba(214, 183, 122, 0.42) 55%, rgba(226, 205, 160, 0.55));
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(160, 128, 74, 0.18);
+  border-left: 1px dashed rgba(122, 92, 52, 0.25);
+  border-right: 1px dashed rgba(122, 92, 52, 0.25);
+  border-radius: 1px;
+  opacity: 0.85;
+  z-index: 3;
+  pointer-events: none;
+}
+.mem3-tile.is-selected .mem3-polaroid {
+  box-shadow:
+    0 0 0 2px rgba(214, 183, 122, 0.85),
+    0 0 34px rgba(214, 183, 122, 0.3),
+    0 22px 36px -10px rgba(0, 0, 0, 0.65),
+    0 6px 14px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px rgba(122, 92, 52, 0.16);
+}
+.mem3-tile:focus-visible .mem3-polaroid {
+  outline: 2px solid rgba(146, 110, 52, 0.9);
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 2px rgba(236, 217, 174, 0.75),
+    0 0 30px rgba(214, 183, 122, 0.22),
+    0 30px 48px -12px rgba(0, 0, 0, 0.72),
+    0 8px 18px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px rgba(122, 92, 52, 0.16);
+}
+
+.mem3-window {
+  position: relative;
+  z-index: 1;
+  display: block;
+  aspect-ratio: var(--ar, 0.95);
+  overflow: hidden;
+  border-radius: 1px;
+  background: linear-gradient(160deg, #1c2745, #0a0f1f);
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+.mem3-window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 1.2s var(--ease);
+}
+
+.mem3-capwrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: clamp(46px, 6.5vw, 58px);
+  padding: 6px 4px 10px;
+}
+.mem3-cap {
+  display: block;
+  font-family: var(--hand);
+  font-weight: 400;
+  font-size: clamp(0.98rem, 1.55vw, 1.14rem);
+  line-height: 1.18;
+  color: #41273a;
+  text-shadow: none;
+}
+.mem3-date {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.54rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #8a5f30;
+}
+
+/* Placeholder artwork inside the print window: botanical flower on midnight */
+.mem3-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  background:
+    radial-gradient(120% 90% at 78% 10%, rgba(226, 232, 255, 0.10), transparent 55%),
+    radial-gradient(90% 70% at 18% 88%, rgba(94, 24, 52, 0.18), transparent 60%),
+    linear-gradient(160deg, #1c2745, #0a0f1f 70%);
+}
+.mem3-placeholder::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, rgba(245, 239, 231, 0.55) 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(214, 183, 122, 0.5) 1px, transparent 1.6px);
+  background-size: 83px 83px, 57px 57px;
+  background-position: 12px 18px, 34px 8px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.mem3-flower {
+  position: relative;
+  width: 58%;
+  max-width: 112px;
+  opacity: 0.96;
+  transform: rotate(var(--frot, 0deg)) scale(var(--fscale, 1));
+}
+.mem3-placeholder-title {
+  position: relative;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: #ecd9ae;
+}
+/* In the collage the prints stay quiet: flower and title only.
+   The lightbox keeps the fuller "a space kept for your memory" line. */
+.mem3-tile .mem3-placeholder-sub { display: none; }
+.mem3-placeholder-sub {
+  position: relative;
+  font-family: var(--sans);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lavender);
+}
+
+/* ---------- Counter and controls ---------- */
+
+.mem3-counter {
+  font-family: var(--serif);
+  font-size: 1rem;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-align: center;
+  color: var(--gold);
+}
+.mem3-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+}
+.mem3-iconbtn {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 183, 122, 0.5);
+  background: rgba(8, 13, 28, 0.55);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  cursor: pointer;
+  transition: background 0.5s var(--ease), color 0.5s var(--ease), transform 0.4s var(--ease), box-shadow 0.35s ease;
+}
+.mem3-iconbtn svg { width: 20px; height: 20px; }
+.mem3-iconbtn:hover:not(:disabled) {
+  background: var(--gold);
+  color: var(--midnight);
+  transform: scale(1.05);
+  box-shadow: 0 0 22px rgba(214, 183, 122, 0.28);
+}
+.mem3-iconbtn:active:not(:disabled) { transform: scale(0.97); }
+.mem3-iconbtn:focus-visible {
+  outline: 2px solid rgba(236, 217, 174, 0.95);
+  outline-offset: 3px;
+}
+
+/* ---------- Continue: Scene 2's burgundy-silk CTA ---------- */
+
+/* Continue uses the shared .btn.solid treatment (index.css). */
+/* ---------- Lightbox ---------- */
+
+.mem3-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background:
+    radial-gradient(120% 90% at 50% 6%, rgba(30, 36, 66, 0.5), rgba(4, 6, 14, 0.97) 58%);
+  backdrop-filter: blur(10px) saturate(1.05);
+  box-shadow: inset 0 0 16vmax rgba(2, 4, 10, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px 12px calc(14px + env(safe-area-inset-bottom));
+  animation: mem3LbIn 0.45s var(--ease) both;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+/* Softly blurred, enlarged echo of the photograph itself */
+.mem3-lb-bg {
+  position: absolute;
+  inset: -5%;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) brightness(0.42) saturate(1.1);
+  transform: scale(1.12);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: mem3LbBgIn 0.7s var(--ease) both;
+}
+@keyframes mem3LbBgIn {
+  from { opacity: 0; }
+  to { opacity: 0.55; }
+}
+/* A sparse field of celestial dust over the backdrop, behind the print */
+.mem3-lb-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle, rgba(245, 239, 231, 0.8) 1px, transparent 1.7px),
+    radial-gradient(circle, rgba(214, 183, 122, 0.75) 1px, transparent 1.6px);
+  background-size: 131px 131px, 83px 83px;
+  background-position: 24px 30px, 58px 12px;
+}
+/* Scene 2 roses resting at the outer edges, behind the print */
+.mem3-lb-rose {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: brightness(0.9) saturate(0.95);
+}
+.mem3-lb-rose-tr {
+  top: -4%;
+  right: -2.5%;
+  width: min(34vw, 440px);
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+  mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+}
+.mem3-lb-rose-bl {
+  bottom: -3.5%;
+  left: -2.5%;
+  width: min(52vw, 660px);
+  opacity: 0.5;
+  -webkit-mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+  mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+}
+/* The Polaroid print: warm ivory frame, fine gold border, caption chin */
+.mem3-lb-figure {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  max-width: min(96vw, 1240px);
+  padding: clamp(10px, 1.4vw, 16px) clamp(10px, 1.4vw, 16px) 0;
+  border-radius: 4px;
+  border: 1px solid rgba(214, 183, 122, 0.65);
+  background:
+    radial-gradient(130% 100% at 50% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(168deg, #fbf5e9 0%, #f3e9d3 60%, #eee0c6 100%);
+  box-shadow:
+    0 44px 90px rgba(0, 0, 0, 0.72),
+    0 0 70px rgba(214, 183, 122, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 0 0 1px rgba(122, 92, 52, 0.15);
+  animation: mem3FigIn 0.65s var(--ease) both;
+}
+.mem3-lb-window {
+  position: relative;
+  display: block;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid rgba(146, 110, 52, 0.45);
+  background: linear-gradient(160deg, #1a2440, #0b1020);
+}
+.mem3-lb-window img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 185px);
+  max-height: calc(100svh - 185px);
+  width: auto;
+  height: auto;
+}
+.mem3-lb-window .mem3-placeholder { min-height: min(52vh, 420px); }
+.mem3-lb-window.mem3-lb-placeholder {
+  width: min(88vw, 760px, calc((100vh - 212px) * var(--ar, 0.8)));
+  width: min(88vw, 760px, calc((100svh - 212px) * var(--ar, 0.8)));
+  aspect-ratio: var(--ar, 0.8);
+}
+.mem3-lb-window .mem3-flower { width: 36%; max-width: 158px; }
+.mem3-lb-capstrip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 7px 16px 12px;
+}
+.mem3-lb-cap {
+  font-family: var(--hand);
+  font-weight: 400;
+  font-size: clamp(1.18rem, 2.8vw, 1.45rem);
+  line-height: 1.25;
+  color: #41273a;
+  text-align: center;
+  max-width: 40ch;
+}
+.mem3-lb-controls {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  /* A quiet glass dock so the counter stays serene at full enlargement */
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 183, 122, 0.22);
+  background: rgba(4, 6, 14, 0.82);
+  backdrop-filter: blur(8px);
+}
+/* Top-left: clear of the music pill anchored top-right */
+.mem3-lb-close {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: calc(14px + env(safe-area-inset-left));
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 217, 174, 0.55);
+  background: rgba(8, 13, 28, 0.65);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  color: #ecd9ae;
+  cursor: pointer;
+  transition: background 0.45s var(--ease), color 0.45s var(--ease), border-color 0.45s ease, transform 0.35s var(--ease);
+}
+.mem3-lb-close svg { width: 18px; height: 18px; }
+.mem3-lb-close:hover {
+  background: var(--gold);
+  color: var(--midnight);
+  border-color: var(--gold);
+  transform: scale(1.06);
+}
+.mem3-lb-close:active { transform: scale(0.96); }
+.mem3-lb-close:focus-visible {
+  outline: 2px solid rgba(236, 217, 174, 0.95);
+  outline-offset: 3px;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes mem3TileIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mem3LbIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mem3FigIn {
+  from { opacity: 0; transform: scale(0.94) translateY(18px); filter: blur(8px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* ---------- Responsive collage ---------- */
+
+@media (max-width: 1100px) {
+  .mem3-collage { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .mem3-collage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 4px;
+    padding: 16px 8px 22px;
+  }
+  .mem3-tile { width: 108%; margin-left: -4%; margin-bottom: -14px; }
+  .mem3-tile:nth-child(4n) { margin-bottom: -20px; }
+  .mem3-tile:nth-child(3n) { margin-bottom: -10px; }
+  .mem3-capwrap { min-height: 42px; padding: 5px 2px 8px; }
+  .mem3-cap { font-size: 0.92rem; }
+  .mem3-lb-rose-tr { width: 48vw; opacity: 0.4; }
+  .mem3-lb-rose-bl { width: 84vw; left: -5%; bottom: 5%; opacity: 0.38; }
+  .mem3-lb-capstrip { min-height: 50px; padding: 7px 12px 12px; }
+  .mem3-iconbtn { width: 48px; height: 48px; min-width: 48px; }
+  .mem3-lb-close { width: 44px; height: 44px; min-width: 44px; }
+  .mem3-lb-window img { max-height: calc(100vh - 198px); max-height: calc(100svh - 198px); }
+}
+@media (max-width: 400px) {
+  .mem3-collage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mem3-cap { font-size: 0.98rem; }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .mem3-collage { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 12px 14px 18px; }
+  .mem3-tile { margin-bottom: -16px; }
+  .mem3-lb-rose-tr { width: 26vw; opacity: 0.4; }
+  .mem3-lb-rose-bl { width: 44vw; opacity: 0.38; }
+  .mem3-lb-capstrip { min-height: 48px; padding: 6px 12px 10px; }
+  .mem3-iconbtn { width: 46px; height: 46px; min-width: 46px; }
+  .mem3-lightbox { gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .mem3-lb-window img { max-height: calc(100vh - 172px); max-height: calc(100svh - 172px); }
+  .mem3-lb-window .mem3-placeholder { min-height: min(46vh, 300px); }
+  .mem3-lb-window.mem3-lb-placeholder {
+    width: min(88vw, 760px, calc((100vh - 188px) * var(--ar, 0.8)));
+    width: min(88vw, 760px, calc((100svh - 188px) * var(--ar, 0.8)));
+  }
+  .mem3-lb-cap { font-size: 1.05rem; }
+  .mem3-lb-close { top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .mem3,
+  .mem3 *,
+  .mem3 *::before,
+  .mem3 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,223 +1,328 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { SceneProps } from "../lib/storage";
 import { config } from "../config";
-import { FourPointStar } from "../components/Botanicals";
 import { useTimeouts } from "../lib/hooks";
+import clusterBL from "../assets/scene2/garden-bl.webp";
+import clusterUR from "../assets/scene2/garden-ur.webp";
+import petalA from "../assets/scene2/petal-a.webp";
+import petalB from "../assets/scene2/petal-b.webp";
+import { vars } from "../components/Botanicals";
+import "./Scene5Wish.css";
 
 type Stage = "idle" | "bright" | "shoot" | "done";
 
-const CONSTELLATIONS = [
-  {
-    points: [
-      [14, 22],
-      [22, 15],
-      [30, 23],
-      [26, 34],
-      [16, 32],
-      [20, 24],
-    ],
-    links: [
-      [0, 1],
-      [1, 2],
-      [2, 3],
-      [3, 4],
-      [4, 0],
-      [1, 5],
-    ],
-  },
-  {
-    points: [
-      [70, 62],
-      [78, 54],
-      [87, 60],
-      [83, 73],
-      [74, 72],
-    ],
-    links: [
-      [0, 1],
-      [1, 2],
-      [2, 3],
-      [3, 4],
-    ],
-  },
-  {
-    points: [
-      [52, 18],
-      [56, 24],
-      [62, 22],
-      [60, 30],
-    ],
-    links: [
-      [0, 1],
-      [1, 2],
-      [2, 3],
-    ],
-  },
-];
+/** The wish itself, kept local to Scene 5. */
+const WISH_MESSAGE = "May the things your heart hopes for find their way to you.";
 
-/** Generates a deterministic star field */
-function stars(count: number, seed: number, small: boolean) {
-  let s = seed;
-  const out = [];
-  for (let i = 0; i < count; i++) {
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    const x = (s / 4294967296) * 100;
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    const y = (s / 4294967296) * 100;
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    const size = small ? 0.6 + (s / 4294967296) * 1.6 : 1.2 + (s / 4294967296) * 2.6;
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    const dur = 2.5 + (s / 4294967296) * 5;
-    s = (s * 1664525 + 1013904223) % 4294967296;
-    const delay = -(s / 4294967296) * 8;
-    const gold = (s / 4294967296) > 0.88;
-    out.push({ key: i, left: x, top: y, size, dur, delay, gold });
-  }
-  return out;
+/** Deterministic drifting rose petals for the midnight garden air */
+const PETALS = Array.from({ length: 10 }, (_, i) => ({
+  left: `${(i * 37 + 6) % 94}%`,
+  size: 16 + ((i * 13) % 14),
+  dur: 17 + ((i * 29) % 11),
+  delay: -((i * 7) % 16),
+  dx: `${((i * 41) % 90) - 45}px`,
+  flip: i % 2 === 1,
+}));
+
+/** Fine luminous particles that drift gently inward toward the star */
+const INFLOW = Array.from({ length: 10 }, (_, i) => {
+  const a = i * 2.39996 + 0.7;
+  const r = 58 + ((i * 31) % 46);
+  return {
+    ox: `${(Math.cos(a) * r).toFixed(1)}px`,
+    oy: `${(Math.sin(a) * r * 0.82).toFixed(1)}px`,
+    delay: (i % 5) * 0.65,
+  };
+});
+
+/** Fine luminous particles that bloom outward when the wish is made */
+const BURST = Array.from({ length: 18 }, (_, i) => {
+  const a = i * 2.39996 + 0.4;
+  const r = 46 + ((i * 37) % 74);
+  return {
+    bx: `${(Math.cos(a) * r).toFixed(1)}px`,
+    by: `${(Math.sin(a) * r * 0.78).toFixed(1)}px`,
+    size: 2 + (i % 3),
+    delay: (i % 6) * 0.07,
+  };
+});
+
+/** Fine sparks left along the shooting star's path: each one kindles as the
+    star passes and fades away behind it. (--p = fraction of the journey) */
+const PATH_SPARKS = Array.from({ length: 9 }, (_, i) => {
+  const p = (i + 1) / 10;
+  return {
+    p: p.toFixed(2),
+    perp: `${((i * 37) % 25) - 12}px`,
+    delay: `${(p * 2.45).toFixed(2)}s`,
+    size: 2 + (i % 3),
+  };
+});
+
+/** The wish star — an intricate eight-pointed champagne-gold ornament
+    with engraved inner detailing and small botanical flourishes. */
+function WishStar() {
+  const longPoints = [0, 90, 180, 270].map((rot) => (
+    <path
+      key={rot}
+      d="M60 10 C64 28 66 44 65 58 C64.4 50 62.5 44 60 40 C57.5 44 55.6 50 55 58 C54 44 56 28 60 10Z"
+      transform={`rotate(${rot} 60 60)`}
+      fill="rgba(232,201,122,0.16)"
+    />
+  ));
+  const shortPoints = [45, 135, 225, 315].map((rot) => (
+    <path
+      key={rot}
+      d="M60 28 C62.5 40 63.5 50 63 58 C62.4 52 61.5 47 60 44 C58.5 47 57.6 52 57 58 C56.5 50 57.5 40 60 28Z"
+      transform={`rotate(${rot} 60 60)`}
+      fill="rgba(232,201,122,0.1)"
+    />
+  ));
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      className="s5-star-svg"
+      aria-hidden="true"
+      fill="none"
+      stroke="#e8c97a"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="60" cy="60" r="52" strokeWidth="0.9" strokeDasharray="0.5 5" opacity="0.4" />
+      {shortPoints}
+      {longPoints}
+      <path d="M60 34 L68 52 L86 60 L68 68 L60 86 L52 68 L34 60 L52 52 Z" opacity="0.85" />
+      <circle cx="60" cy="60" r="17" opacity="0.55" strokeWidth="1" />
+      <circle cx="60" cy="60" r="11.5" opacity="0.35" strokeWidth="0.9" strokeDasharray="2 3" />
+      {/* small botanical sprigs at the lower points */}
+      <path d="M44 78 C40 82 38 87 39 92 C44 90 47 85 46 80Z" fill="rgba(232,201,122,0.12)" />
+      <path d="M76 78 C80 82 82 87 81 92 C76 90 73 85 74 80Z" fill="rgba(232,201,122,0.12)" />
+      <path d="M60 44 C63 49 63.5 55 60 60 C56.5 55 57 49 60 44Z" fill="rgba(243,226,179,0.22)" />
+      <circle cx="60" cy="55" r="3.4" fill="#f3e2b3" stroke="none" />
+      <circle cx="60" cy="60" r="1.6" fill="#fff6da" stroke="none" />
+      {[
+        [60, 8],
+        [60, 112],
+        [8, 60],
+        [112, 60],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="1.6" fill="#e8c97a" stroke="none" />
+      ))}
+    </svg>
+  );
 }
 
-/** Scene 5 — The Wish Under the Stars (enhanced) */
-export default function Scene5Wish({ progress, update, go }: SceneProps) {
-  const [stage, setStage] = useState<Stage>(progress.starDone ? "done" : "idle");
+/** The blossom ring revealed briefly around the star as the wish is made:
+    eight small petals opening like a celestial flower. */
+function StarBlossom() {
+  const petals = Array.from({ length: 8 }, (_, i) => (
+    <path
+      key={i}
+      d="M60 18 C66 28 66 38 60 46 C54 38 54 28 60 18Z"
+      transform={`rotate(${i * 45} 60 60)`}
+      fill="rgba(232,201,122,0.14)"
+    />
+  ));
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      className="s5-blossom-svg"
+      aria-hidden="true"
+      fill="none"
+      stroke="#ecd9ae"
+      strokeWidth="1.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {petals}
+      <circle cx="60" cy="12" r="1.3" fill="#ecd9ae" stroke="none" opacity="0.8" />
+      <circle cx="60" cy="108" r="1.3" fill="#ecd9ae" stroke="none" opacity="0.8" />
+      <circle cx="12" cy="60" r="1.3" fill="#ecd9ae" stroke="none" opacity="0.8" />
+      <circle cx="108" cy="60" r="1.3" fill="#ecd9ae" stroke="none" opacity="0.8" />
+    </svg>
+  );
+}
+
+/** Scene 5 — Make a Wish: a midnight rose garden */
+export default function Scene5Wish({ progress, update, go, wishFreshEntry }: SceneProps) {
+  // Fresh entry from the garden always waits with the star visible; only a
+  // direct load onto, or back-navigation to, a completed wish shows "done".
+  const [stage, setStage] = useState<Stage>(progress.starDone && !wishFreshEntry ? "done" : "idle");
   const schedule = useTimeouts();
 
-  const farStars = useMemo(() => stars(120, 7, true), []);
-  const nearStars = useMemo(() => stars(50, 23, false), []);
 
-  const makeWish = () => {
-    if (stage !== "idle") return;
-    setStage("bright");
-    schedule(() => setStage("shoot"), 1100);
-    schedule(() => {
-      setStage("done");
-      update({ starDone: true });
-    }, 3000);
+  /**
+   * The star is the only way forward in this scene: first click sends the
+   * wish skyward (glow, then a shooting star); once it has landed, its
+   * destination glow takes the visitor to the keepsake.
+   */
+  const handleStar = () => {
+    if (stage === "idle") {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setStage("done");
+        update({ starDone: true });
+        return;
+      }
+      setStage("bright");
+      schedule(() => setStage("shoot"), 1700);
+      schedule(() => {
+        setStage("done");
+        update({ starDone: true });
+      }, 5000);
+      return;
+    }
+    if (stage === "done") go(5);
   };
 
   const finished = stage === "done";
+  const blossoming = stage === "bright";
 
   return (
     <>
-      <div className="sky" aria-hidden="true">
-        {/* Big soft moon */}
-        <div
-          style={{
-            position: "absolute",
-            top: "10%",
-            right: "10%",
-            width: "clamp(80px, 14vw, 150px)",
-            aspectRatio: 1,
-            borderRadius: "50%",
-            background: "radial-gradient(circle at 35% 35%, #fbf7ef 0%, #e9e2d6 45%, #bfb8c9 100%)",
-            boxShadow:
-              "0 0 60px 18px rgba(245, 239, 231, 0.14), 0 0 160px 70px rgba(170, 164, 197, 0.1)",
-            animation: "moonDrift 22s ease-in-out infinite alternate",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            top: "10%",
-            right: "10%",
-            width: "clamp(200px, 34vw, 360px)",
-            aspectRatio: 1,
-            borderRadius: "50%",
-            transform: "translate(20%, -20%)",
-            background: "radial-gradient(circle, rgba(214, 220, 245, 0.09), transparent 65%)",
-          }}
-        />
-
-        {/* Far (small) stars */}
-        {farStars.map((s) => (
-          <span
-            key={`f-${s.key}`}
-            className={`star far${s.gold ? " gold" : ""}`}
+      {/* Midnight rose garden framing the scene */}
+      <div className="s5-garden-bg" aria-hidden="true">
+        <img className="s5-roses s5-roses-tl" src={clusterUR} alt="" />
+        <img className="s5-roses s5-roses-tr" src={clusterUR} alt="" />
+        <img className="s5-roses s5-roses-bl" src={clusterBL} alt="" />
+        <img className="s5-roses s5-roses-br" src={clusterBL} alt="" />
+        <div className="s5-mist" />
+        {PETALS.map((p, i) => (
+          <img
+            key={i}
+            className="s5-drift-petal"
+            src={p.flip ? petalB : petalA}
+            alt=""
             style={{
-              left: `${s.left}%`,
-              top: `${s.top}%`,
-              width: s.size,
-              height: s.size,
-              ["--dur" as string]: `${s.dur}s`,
-              ["--delay" as string]: `${s.delay}s`,
+              left: p.left,
+              width: p.size,
+              ...vars({
+                "--s5dur": `${p.dur}s`,
+                "--s5delay": `${p.delay}s`,
+                "--s5dx": p.dx,
+              }),
             }}
           />
         ))}
-        {/* Near (bright) stars */}
-        {nearStars.map((s) => (
-          <span
-            key={`n-${s.key}`}
-            className={`star near${s.gold ? " gold" : ""}`}
-            style={{
-              left: `${s.left}%`,
-              top: `${s.top}%`,
-              width: s.size,
-              height: s.size,
-              ["--dur" as string]: `${s.dur}s`,
-              ["--delay" as string]: `${s.delay}s`,
-              ["--s" as string]: `${s.size}px`,
-            }}
-          />
-        ))}
-
-        {/* Clouds */}
-        <div className="sky-cloud" style={{ left: "-10%", top: "18%", width: "60%", height: "22%", ["--dur" as string]: "70s" }} />
-        <div className="sky-cloud" style={{ right: "-12%", top: "48%", width: "70%", height: "26%", ["--dur" as string]: "90s", ["--delay" as string]: "-30s" }} />
-        <div className="sky-cloud" style={{ left: "20%", bottom: "-6%", width: "80%", height: "24%", ["--dur" as string]: "80s", ["--delay" as string]: "-12s" }} />
-
-        {/* Constellations */}
-        <svg className="constellation sky-constellations" viewBox="0 0 100 100" preserveAspectRatio="none">
-          {CONSTELLATIONS.map((c, ci) =>
-            c.links.map(([a, b]) => (
-              <line
-                key={`${ci}-${a}-${b}`}
-                x1={c.points[a][0]}
-                y1={c.points[a][1]}
-                x2={c.points[b][0]}
-                y2={c.points[b][1]}
-              />
-            ))
-          )}
-          {CONSTELLATIONS.map((c, ci) =>
-            c.points.map(([x, y], pi) => <circle key={`${ci}-${pi}`} cx={x} cy={y} r={pi === 1 ? 0.5 : 0.3} />)
-          )}
-        </svg>
-
-        {/* Shooting stars */}
-        <span className="shooting" style={{ top: "14%", left: "58%", ["--dur" as string]: "11s", ["--delay" as string]: "1s", width: 180 }} />
-        <span className="shooting" style={{ top: "28%", left: "4%", ["--dur" as string]: "13s", ["--delay" as string]: "6s", ["--angle" as string]: "-22deg", width: 160 }} />
-        <span className="shooting" style={{ top: "52%", left: "30%", ["--dur" as string]: "15s", ["--delay" as string]: "3s", ["--angle" as string]: "-35deg", width: 200 }} />
       </div>
 
-      <div className="scene-inner" style={{ position: "relative", zIndex: 1 }}>
+      <div className="scene-inner s5-inner" style={{ position: "relative", zIndex: 2 }}>
         <p className="lead fade-in d1">{config.wishInstruction}</p>
-        <p className="body-text fade-in d2">{config.wishPrompt}</p>
+        <p className="body-text s5-prompt fade-in d2">{config.wishPrompt}</p>
 
-        <div className="wish-zone fade-in d3">
-          <span className="wish-ring" aria-hidden="true" />
-          <span className="wish-ring" style={{ animationDelay: "1.2s" }} aria-hidden="true" />
-          <span className="wish-ring" style={{ animationDelay: "2.4s" }} aria-hidden="true" />
+        <div className={`s5-wish-zone${stage !== "idle" ? " is-lit" : ""}${stage === "shoot" ? " is-shooting" : ""}${finished ? " is-done" : ""}`}>
+          <span className="s5-star-halo" aria-hidden="true" />
+          {INFLOW.map((p, i) => (
+            <span
+              key={i}
+              className="s5-inflow"
+              aria-hidden="true"
+              style={vars({
+                "--ox": p.ox,
+                "--oy": p.oy,
+                "--id": `${p.delay}s`,
+              })}
+            />
+          ))}
+          <span className={`s5-path-sparks${stage === "shoot" ? " go" : ""}`} aria-hidden="true">
+            {PATH_SPARKS.map((s, i) => (
+              <span
+                key={i}
+                className="s5-path-spark"
+                style={{
+                  width: s.size,
+                  height: s.size,
+                  ...vars({ "--p": s.p, "--perp": s.perp, "--pd": s.delay }),
+                }}
+              />
+            ))}
+          </span>
+          {!finished && (
           <button
-            className={`wish-star${stage !== "idle" ? " is-bright" : ""}${finished ? " is-done" : ""}`}
-            onClick={makeWish}
-            disabled={stage !== "idle"}
-            aria-label="Tap the glowing star to make your wish"
+            className={`s5-wish-star${stage !== "idle" ? " is-bright" : ""}${blossoming ? " is-blossom" : ""}${stage === "shoot" ? " is-shooting" : ""}${finished ? " is-done" : ""}`}
+            onClick={handleStar}
+            aria-disabled={stage === "bright" || stage === "shoot"}
+            aria-label={
+              finished
+                ? "Follow the star glow to your final surprise"
+                : stage === "idle"
+                  ? "Tap the celestial star to make your wish"
+                  : "Your wish is travelling through the sky"
+            }
           >
-            <FourPointStar />
+            <span className="s5-star-breathe">
+              <WishStar />
+              <StarBlossom />
+            </span>
           </button>
-          <span className={`wish-trail${stage === "shoot" ? " go" : ""}`} aria-hidden="true" />
+          )}
+          <span className={`s5-burst${stage !== "idle" ? " go" : ""}`} aria-hidden="true">
+            {BURST.map((p, i) => (
+              <span
+                key={i}
+                className="s5-burst-dot"
+                style={{
+                  width: p.size,
+                  height: p.size,
+                  ...vars({
+                    "--bx": p.bx,
+                    "--by": p.by,
+                    "--bd": `${p.delay}s`,
+                  }),
+                }}
+              />
+            ))}
+          </span>
+          <span className={`s5-shooter${stage === "shoot" ? " go" : ""}`} aria-hidden="true">
+            <span className="s5-shooter-trail s5-shooter-trail-halo" />
+            <span className="s5-shooter-trail s5-shooter-trail-taper" />
+            <span className="s5-shooter-trail s5-shooter-trail-core" />
+            {Array.from({ length: 9 }).map((_, i) => (
+              <span
+                key={i}
+                className="s5-shooter-spark"
+                style={vars({
+                  "--sx": `${-28 - i * 24}px`,
+                  "--sy": `${((i * 37) % 17) - 8}px`,
+                  "--sd": `${(i % 4) * 0.18}s`,
+                  "--ss": `${2 + (i % 3)}px`,
+                })}
+              />
+            ))}
+            <span className="s5-shooter-head" aria-hidden="true">
+              <span className="s5-head-halo" />
+              <span className="s5-head-flare" />
+              <span className="s5-head-core" />
+            </span>
+          </span>
+          {finished && (
+            <span className="s5-destination-wrap">
+              <button
+                className="s5-destination-glow"
+                onClick={() => go(5)}
+                aria-label="Follow the star glow to your final surprise"
+              >
+                <span className="s5-destination-core" aria-hidden="true" />
+              </button>
+            </span>
+          )}
         </div>
 
-        <div className="wish-message" aria-live="polite">
-          {stage === "idle" && <p className="muted fade-in d4">Tap the star when you are ready.</p>}
-          {stage === "bright" && <p className="muted">Hold on to that wish…</p>}
+        <div className="s5-wish-message" aria-live="polite">
+          {stage === "idle" && (
+            <>
+              <p className="muted">Tap the star when you are ready.</p>
+              <p className="s5-follow-line">Follow the star.</p>
+            </>
+          )}
+          {(stage === "bright" || stage === "shoot") && <p className="s5-hold">Hold on to that wish…</p>}
           {finished && (
-            <div className="fade-in d1" style={{ display: "flex", flexDirection: "column", gap: 22, alignItems: "center" }}>
-              <p className="lead" style={{ color: "var(--gold)" }}>
-                {config.wishMessage}
+            <div className="s5-done">
+              <p className="s5-wish-text">{WISH_MESSAGE}</p>
+              <p className="s5-follow-hint">
+                <span className="s5-hint-spark" aria-hidden="true" />
+                Follow the star to your final surprise.
               </p>
-              <button className="btn solid" onClick={() => go(5)}>
-                {config.wishButton}
-              </button>
             </div>
           )}
         </div>

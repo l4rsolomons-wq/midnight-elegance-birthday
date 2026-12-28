@@ -34,23 +34,23 @@ export interface FlowerMessage {
 
 export const config = {
   /* ---------- Who & when ---------- */
-  name: "[Her Name]",
-  birthdayDate: "[Birthday Date, e.g. 14 March]",
+  name: "Vinny",
+  birthdayDate: "29 December",
   /** Used in the PDF keepsake and as the website title */
   yourName: "[Your Name]",
 
   /* ---------- Scene 1 ---------- */
-  invitationLine1: "Some nights are ordinary.",
-  invitationLine2: "Tonight isn't one of them.",
-  invitationButton: "Open your invitation",
+  invitationLine1: "The stars have a little something special in store.",
+  invitationLine2: "Today, we celebrate you.",
+  /** Printed on the card inside the envelope, above and below her name */
+  invitationCardLine: "A little world of love, made just for you.",
   invitationAfter:
-    "Before you continue, make yourself comfortable. This little world was made especially for you.",
+    "Take your time. There is something special waiting in every moment.",
 
   /* ---------- Scene 2 ---------- */
   heading: "HAPPY BIRTHDAY",
   subheading: "Today, the spotlight belongs to you.",
-  birthdayMessage:
-    "[Write a personalised birthday message here — a few warm sentences about what she means to you.]",
+  birthdayMessage: "Happy Birthday, Vinny.\n\nToday is a little reminder of how special you are and how grateful I am to have you in my life. Some people make ordinary moments feel memorable, and you are one of those people. I'm grateful for the laughter, the memories we've shared, and all the little moments that have made our relationship more meaningful.\n\nI hope this new chapter of your life brings you the happiness you deserve, beautiful memories you will cherish, dreams that come true, and countless reasons to smile. I hope you never forget how valued you are, how much you have to offer, and how deserving you are of all the good things life has waiting for you.\n\nNo matter where life takes us, I hope there will always be more memories to make, more laughter to share, and more moments worth looking back on.\n\nToday, I hope you feel celebrated, appreciated, and genuinely happy.\n\nYou deserve a beautiful birthday and an even more beautiful year ahead.\n\nHappy Birthday, my Vinny.",
   revealButton: "Let's make some memories",
 
   /* ---------- Scene 3: Memory gallery ---------- */
@@ -64,20 +64,146 @@ export const config = {
     {
       src: "",
       caption: "A moment worth remembering.",
-      date: "[Date]",
-      alt: "Photograph of [Her Name]",
     },
     {
       src: "",
       caption: "One of those days I'll never forget.",
-      date: "[Date]",
-      alt: "Photograph of the two of us",
     },
     {
       src: "",
       caption: "A little reminder of the memories we've made.",
-      date: "[Date]",
-      alt: "Photograph of the two of us",
+    },
+    {
+      src: "",
+      caption: "Kept safe, like a pressed flower.",
+    },
+    {
+      src: "",
+      caption: "A day that still makes me smile.",
+    },
+    {
+      src: "",
+      caption: "Laughter, light, and you.",
+    },
+    {
+      src: "",
+      caption: "One for the heart to keep.",
+    },
+    {
+      src: "",
+      caption: "A golden hour, held a little longer.",
+    },
+    {
+      src: "",
+      caption: "Here — and worth remembering.",
+    },
+    {
+      src: "",
+      caption: "A moment worth remembering.",
+    },
+    {
+      src: "",
+      caption: "One of those days I'll never forget.",
+    },
+    {
+      src: "",
+      caption: "A little reminder of the memories we've made.",
+    },
+    {
+      src: "",
+      caption: "Kept safe, like a pressed flower.",
+    },
+    {
+      src: "",
+      caption: "A day that still makes me smile.",
+    },
+    {
+      src: "",
+      caption: "Laughter, light, and you.",
+    },
+    {
+      src: "",
+      caption: "One for the heart to keep.",
+    },
+    {
+      src: "",
+      caption: "A golden hour, held a little longer.",
+    },
+    {
+      src: "",
+      caption: "Here — and worth remembering.",
+    },
+    {
+      src: "",
+      caption: "A moment worth remembering.",
+    },
+    {
+      src: "",
+      caption: "One of those days I'll never forget.",
+    },
+    {
+      src: "",
+      caption: "A little reminder of the memories we've made.",
+    },
+    {
+      src: "",
+      caption: "Kept safe, like a pressed flower.",
+    },
+    {
+      src: "",
+      caption: "A day that still makes me smile.",
+    },
+    {
+      src: "",
+      caption: "Laughter, light, and you.",
+    },
+    {
+      src: "",
+      caption: "One for the heart to keep.",
+    },
+    {
+      src: "",
+      caption: "A golden hour, held a little longer.",
+    },
+    {
+      src: "",
+      caption: "Here — and worth remembering.",
+    },
+    {
+      src: "",
+      caption: "A moment worth remembering.",
+    },
+    {
+      src: "",
+      caption: "One of those days I'll never forget.",
+    },
+    {
+      src: "",
+      caption: "A little reminder of the memories we've made.",
+    },
+    {
+      src: "",
+      caption: "Kept safe, like a pressed flower.",
+    },
+    {
+      src: "",
+      caption: "A day that still makes me smile.",
+    },
+    {
+      src: "",
+      caption: "Laughter, light, and you.",
+    },
+    {
+      src: "",
+      caption: "One for the heart to keep.",
+    },
+    {
+      src: "",
+      caption: "A golden hour, held a little longer.",
+    },
+    {
+      src: "",
+      caption: "Here — and worth remembering.",
     },
   ] as GalleryPhoto[],
   galleryAfter: "Photographs capture moments. Memories keep them alive.",
@@ -130,29 +256,12 @@ export const config = {
   wishPrompt: "Close your eyes for a moment. Think of something you've always wished for.",
   wishMessage:
     "May this new chapter bring you closer to everything your heart wishes for.",
-  wishButton: "Continue to your letter",
 
-  /* ---------- Scene 6: Letter ---------- */
-  letterTeaser: "Some things are better said through a few written words.",
-  letterButton: "Open your letter",
-  letterSalutation: "Dear [Her Name],",
-  /** Each entry is revealed one line/paragraph at a time */
-  letterLines: [
-    "[Opening line — a little humour to start, something only the two of you would understand.]",
-    "[Paragraph about why her friendship matters to you, in your own honest words.]",
-    "[A memory or moment you're grateful for, told simply and sincerely.]",
-    "[A light, funny line that will make her laugh out loud.]",
-    "[Birthday wishes for the year ahead — health, adventures, and the things she's been hoping for.]",
-    "[Closing sentence — thank her for being exactly who she is.]",
-  ],
-  letterSignature: "[Your Name]",
-  letterContinue: "Continue",
-
-  /* ---------- Scene 7: Final surprise ---------- */
+  /* ---------- Scene 6: Final keepsake ---------- */
   finalMessage: "Some memories deserve to last a little longer. This one is yours to keep.",
   finalPersonalMessage:
     "[A meaningful personal message for the keepsake — one or two lines you want her to keep forever.]",
-  /** Favourite photograph used in the artwork and PDF. Path in /public, or "" for placeholder. */
+  /** Favourite photograph used in the artwork and PDF. Path in /public, or "" to use the rose artwork instead. */
   favouritePhoto: "",
   keepButton: "Keep this memory",
   restartButton: "Experience it again",
@@ -174,6 +283,5 @@ export const SCENE_TITLES = [
   "Memories",
   "The Garden",
   "The Wish",
-  "The Letter",
   "The Keepsake",
 ];

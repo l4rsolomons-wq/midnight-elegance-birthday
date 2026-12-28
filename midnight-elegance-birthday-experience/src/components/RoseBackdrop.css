@@ -1,0 +1,63 @@
+/* Shared midnight-navy rose backdrop: the one background used by Scene 1
+   (invitation) and Scene 3 (photo gallery). Extracted verbatim from
+   Scene1Invitation.css so both scenes render literally the same backdrop.
+   The floating petals/stars animation is the persistent shared Ambient
+   layer in App.tsx — this backdrop itself is static (final opacity
+   directly), so entering a scene never replays its own fade. */
+
+/* ---------- Midnight rose garden backdrop (same language as Scenes 5 and 6) ---------- */
+
+.rose-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(214, 183, 122, 0.07), transparent 48%),
+    radial-gradient(ellipse at 10% 92%, rgba(143, 44, 77, 0.14), transparent 52%),
+    radial-gradient(ellipse at 90% 4%, rgba(64, 86, 152, 0.12), transparent 50%),
+    linear-gradient(180deg, rgba(10, 17, 36, 0.55), rgba(4, 6, 14, 0.25) 58%, rgba(3, 4, 10, 0.5));
+}
+.rose-bg-rose {
+  position: absolute;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  /* Final opacity directly: no mount fade to replay on every entry or
+     double-fade against the scene crossfade. */
+  opacity: var(--ro, 0.4);
+}
+.rose-bg-rose-tl { left: -3%; top: -5%; width: min(27vw, 380px); transform: scaleX(-1); --ro: 0.34; filter: brightness(0.9) saturate(0.95); }
+.rose-bg-rose-tr { right: -2.5%; top: -5%; width: min(31vw, 420px); --ro: 0.44; filter: brightness(0.92) saturate(0.96); }
+.rose-bg-rose-bl { left: -3%; bottom: -5%; width: min(50vw, 640px); --ro: 0.42; filter: brightness(0.92) saturate(0.97); }
+.rose-bg-rose-br { right: -3%; bottom: -5%; width: min(29vw, 400px); transform: scaleX(-1); --ro: 0.3; filter: brightness(0.9) saturate(0.95); }
+.rose-bg-rose-tl, .rose-bg-rose-tr {
+  -webkit-mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+  mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+}
+.rose-bg-rose-bl, .rose-bg-rose-br {
+  -webkit-mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+  mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+}
+.rose-bg-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(90vw, 760px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 201, 122, 0.1) 0%, rgba(214, 183, 122, 0.035) 46%, transparent 68%);
+}
+.rose-bg-mist {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -12%;
+  height: 46%;
+  background:
+    radial-gradient(ellipse 52% 90% at 16% 100%, rgba(168, 184, 228, 0.1), transparent 70%),
+    radial-gradient(ellipse 48% 90% at 86% 100%, rgba(143, 44, 77, 0.1), transparent 70%);
+  opacity: 0.35;
+}

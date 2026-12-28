@@ -14,13 +14,20 @@ interface Props {
   burst: number;
   /** Extra fireflies/stars in special scenes */
   intense?: boolean;
+  /**
+   * Scene 1 only: layered midnight depth, a cinematic light shaft from the moon,
+   * accent stars and celestial dust. Off everywhere else, so Scene 2 is unchanged.
+   */
+  depth?: boolean;
+  /** Shared moon visibility, owned by the router from the incoming scene */
+  moonVisible?: boolean;
 }
 
 /**
  * Global atmosphere: moon, twinkling stars, drifting petals,
  * golden particles and fireflies. Pure CSS animation for performance.
  */
-export default function Ambient({ burst, intense = false }: Props) {
+export default function Ambient({ burst, intense = false, depth = false, moonVisible = true }: Props) {
   const reduced = usePrefersReducedMotion();
   const [bursts, setBursts] = useState<number[]>([]);
 
@@ -66,7 +73,25 @@ export default function Ambient({ burst, intense = false }: Props) {
       dur: 9 + r() * 6,
       delay: i * 5 + r() * 3,
     }));
-    return { stars, petals, motes, fireflies, shooting };
+    // Scene 1's depth layer: brighter, slower accent stars and fine celestial dust
+    const accents = Array.from({ length: Math.round(14 * k) }, (_, i) => ({
+      key: i,
+      left: r() * 100,
+      top: r() * 92,
+      size: 1.8 + r() * 1.7,
+      dur: 5 + r() * 5,
+      delay: r() * 9,
+      gold: r() > 0.72,
+    }));
+    const dust = Array.from({ length: Math.round(12 * k) }, (_, i) => ({
+      key: i,
+      left: r() * 100,
+      size: 1 + r() * 1.5,
+      dur: 38 + r() * 42,
+      delay: -r() * 60,
+      sway: (r() - 0.5) * 70,
+    }));
+    return { stars, petals, motes, fireflies, shooting, accents, dust };
   }, [intense]);
 
   // Burst particles (petals falling and golden motes rising)
@@ -98,9 +123,16 @@ export default function Ambient({ burst, intense = false }: Props) {
   }, [bursts]);
 
   return (
-    <div className="ambient" aria-hidden="true">
-      <div className="moon-halo" />
-      <div className="moon" />
+    <div className={`ambient${depth ? " depth" : ""}`} aria-hidden="true">
+      {/* Scene 1 only: atmospheric wash, moonlight shaft and horizon haze */}
+      <div className="depth-wash" />
+      {moonVisible && <div className="depth-beam" />}
+      <div className="depth-haze" />
+
+      <div className={`moon-wrap${moonVisible ? "" : " is-off"}`} aria-hidden="true">
+        <div className="moon-halo" />
+        <div className="moon" />
+      </div>
 
       {scene.stars.map((s) => (
         <span
@@ -172,6 +204,38 @@ export default function Ambient({ burst, intense = false }: Props) {
             }}
           />
         ))}
+
+      {/* Accent stars and dust fade with the depth class, so Scene 2 never shows them */}
+      <div className={`depth-fine${depth ? " on" : ""}`}>
+        {scene.accents.map((s) => (
+          <span
+            key={`a-${s.key}`}
+            className={`star accent${s.gold ? " gold" : ""}`}
+            style={{
+              left: `${s.left}%`,
+              top: `${s.top}%`,
+              width: s.size,
+              height: s.size,
+              ["--dur" as string]: `${s.dur}s`,
+              ["--delay" as string]: `${s.delay}s`,
+            }}
+          />
+        ))}
+        {!reduced &&
+          scene.dust.map((d) => (
+            <span
+              key={`d-${d.key}`}
+              className="dust"
+              style={{
+                left: `${d.left}%`,
+                ["--s" as string]: `${d.size}px`,
+                ["--dur" as string]: `${d.dur}s`,
+                ["--delay" as string]: `${d.delay}s`,
+                ["--sway" as string]: `${d.sway}px`,
+              }}
+            />
+          ))}
+      </div>
 
       {burstParticles.map((p) =>
         p.kind === "petal" ? (

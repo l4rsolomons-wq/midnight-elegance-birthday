@@ -5,6 +5,8 @@
  * elegant serifs and a handwritten-style italic personal message.
  */
 
+import roseArtUrl from "../assets/scene4/rose.jpg";
+
 export interface KeepsakeData {
   name: string;
   date: string;
@@ -14,6 +16,8 @@ export interface KeepsakeData {
   signature: string;
   /** Optional photo URL (same-origin or blob:) */
   photoUrl?: string;
+  /** Optional full-card artwork URL; when it loads, the PDF is that card, contain-fitted on midnight navy */
+  cardImageUrl?: string;
 }
 
 const PAGE_W = 595;
@@ -112,6 +116,11 @@ function rect(x: number, y: number, w: number, h: number): string {
   return `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re`;
 }
 
+/** Small rotated-square (diamond) ornament path */
+function diamond(cx: number, cy: number, r: number): string {
+  return `${cx.toFixed(2)} ${(cy + r).toFixed(2)} m ${(cx + r).toFixed(2)} ${cy.toFixed(2)} l ${cx.toFixed(2)} ${(cy - r).toFixed(2)} l ${(cx - r).toFixed(2)} ${cy.toFixed(2)} l h`;
+}
+
 /** Seeded RNG for a stable star field */
 function rng(seed: number) {
   let s = seed;
@@ -121,8 +130,11 @@ function rng(seed: number) {
   };
 }
 
+/** Decoded JPEG payload ready to embed as a PDF image XObject */
+type LoadedPhoto = { bytes: Uint8Array; w: number; h: number };
+
 /** Load an image and re-encode it as a JPEG (works for any web format) */
-async function photoToJpeg(url: string): Promise<{ bytes: Uint8Array; w: number; h: number } | null> {
+async function photoToJpeg(url: string): Promise<LoadedPhoto | null> {
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
@@ -154,137 +166,9 @@ async function photoToJpeg(url: string): Promise<{ bytes: Uint8Array; w: number;
   }
 }
 
-/**
- * Draws a stylised burgundy rose (used as corner decoration).
- * The rose is centred at (cx, cy) with radius r; the stem goes up to `cy - r`.
- */
-function roseCorner(cx: number, cy: number, r: number, stemUp = true): string {
-  let ops = "";
-  const stemY1 = stemUp ? cy - r : cy + r;
-  const stemY2 = stemUp ? cy - r - 70 : cy + r + 70;
-  ops += "0.30 0.42 0.36 RG 1.0 w " + `${cx.toFixed(1)} ${stemY1} m ${cx.toFixed(1)} ${stemY2} l S\n`;
-  ops += "0.13 0.27 0.23 rg " + ellipse(cx - 14, (stemY1 + stemY2) / 2 - 10, 12, 5) + ` f\n`;
-  ops += "0.13 0.27 0.23 rg " + ellipse(cx + 12, (stemY1 + stemY2) / 2 + 8, 10, 4) + ` f\n`;
-  const layers: [number, number, number][] = [
-    [0.25, 0.06, 0.13],
-    [0.36, 0.09, 0.19],
-    [0.48, 0.13, 0.26],
-    [0.58, 0.18, 0.33],
-    [0.68, 0.24, 0.39],
-  ];
-  layers.forEach((c, i) => {
-    const rr = r * (1 - i * 0.14);
-    ops += `${c[0]} ${c[1]} ${c[2]} rg ` + ellipse(cx, cy + i * 1.2, rr, rr * 0.9) + " f\n";
-  });
-  ops += "0.84 0.72 0.48 RG 0.6 w " + ellipse(cx, cy, r * 1.06, r * 0.96) + " S\n";
-  return ops;
-}
-
-export async function buildKeepsakePdf(data: KeepsakeData): Promise<Blob> {
-  const rand = rng(20240314);
-  const photo = data.photoUrl ? await photoToJpeg(data.photoUrl) : null;
-
-  // ---- Background & lighting ----
-  let c = "";
-  // Deep midnight gradient approximated with layered rectangles
-  c += "0.031 0.051 0.110 rg " + rect(0, 0, PAGE_W, PAGE_H) + " f\n";
-  c += "0.043 0.071 0.161 rg " + rect(0, PAGE_H - 260, PAGE_W, 260) + " f\n";
-  c += "0.020 0.027 0.050 rg " + rect(0, 0, PAGE_W, 220) + " f\n";
-
-  // Vignette
-  c += "0.020 0.027 0.050 rg 0.6 w\n";
-  for (let i = 0; i < 10; i++) {
-    const inset = i * 14;
-    c += `0.020 0.027 0.050 ${0.02 + i * 0.02} rg ` + rect(inset, inset, PAGE_W - inset * 2, PAGE_H - inset * 2) + " f\n";
-  }
-
-  // Moon (top right) with soft halo
-  for (let i = 6; i >= 1; i--) {
-    c += `${0.08 - i * 0.01} ${0.10 - i * 0.008} ${0.20 - i * 0.015} rg ` + circle(492, 750, 24 + i * 18) + " f\n";
-  }
-  c += "0.94 0.92 0.87 rg " + circle(492, 750, 26) + " f\n";
-
-  // Stars
-  for (let i = 0; i < 140; i++) {
-    const x = rand() * PAGE_W;
-    const y = 120 + rand() * (PAGE_H - 200);
-    const r = 0.35 + rand() * 1.3;
-    const gold = rand() > 0.86;
-    c += (gold ? "0.84 0.72 0.48" : "0.96 0.94 0.91") + " rg " + circle(x, y, r) + " f\n";
-  }
-
-  // Gold double border with subtle glow
-  c += "0.84 0.72 0.48 RG 1.4 w " + rect(30, 30, PAGE_W - 60, PAGE_H - 60) + " S\n";
-  c += "0.84 0.72 0.48 RG 0.4 w " + rect(40, 40, PAGE_W - 80, PAGE_H - 80) + " S\n";
-
-  // ---- Header ----
-  let y = PAGE_H - 80;
-  c += setFont("F2", 8, [0.84, 0.72, 0.48]);
-  c += textCentred("A NIGHT WRITTEN IN FLOWERS", y, 8, "F2", [0.84, 0.72, 0.48]);
-  y -= 46;
-  c += textCentred("HAPPY BIRTHDAY", y, 32, "F1", [0.84, 0.72, 0.48]);
-  y -= 56;
-  c += textCentred(data.name, y, 44, "F1", [0.96, 0.94, 0.91]);
-  y -= 24;
-  c += textCentred(data.date.toUpperCase(), y, 9, "F2", [0.67, 0.64, 0.77]);
-
-  // ---- Photo frame ----
-  const frameW = 210;
-  const frameH = 260;
-  const frameX = (PAGE_W - frameW) / 2;
-  const frameY = y - frameH - 26;
-  // Cream border (Polaroid-style)
-  c += "0.96 0.94 0.91 rg " + rect(frameX - 12, frameY - 12, frameW + 24, frameH + 24) + " f\n";
-  c += "0.84 0.72 0.48 RG 0.4 w " + rect(frameX - 12, frameY - 12, frameW + 24, frameH + 24) + " S\n";
-
-  if (photo) {
-    // Contain within frame without distortion, then fill the rest with dark
-    c += "0.05 0.07 0.14 rg " + rect(frameX, frameY, frameW, frameH) + " f\n";
-    const scale = Math.min(frameW / photo.w, frameH / photo.h);
-    const dw = photo.w * scale;
-    const dh = photo.h * scale;
-    const dx = frameX + (frameW - dw) / 2;
-    const dy = frameY + (frameH - dh) / 2;
-    c += `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)} cm /Im1 Do Q\n`;
-  } else {
-    c += "0.07 0.10 0.18 rg " + rect(frameX, frameY, frameW, frameH) + " f\n";
-    // Draw a large rose as a placeholder
-    c += roseCorner(frameX + frameW / 2, frameY + frameH / 2 - 10, 52);
-  }
-
-  // ---- Message below the photo ----
-  let msgY = frameY - 42;
-  c += setFont("F3", 15, [0.96, 0.94, 0.91]);
-  // Greeting in italic
-  const greetingLines = wrap(data.greeting, PAGE_W - 140, 15, "F3");
-  for (const line of greetingLines) {
-    c += textCentred(line, msgY, 15, "F3", [0.96, 0.94, 0.91]);
-    msgY -= 20;
-  }
-  msgY -= 10;
-
-  // Personal message in serif-italic (handwritten feel) at readable size
-  c += setFont("F3", 13, [0.87, 0.84, 0.95]);
-  const msgLines = wrap(data.message, PAGE_W - 140, 13, "F3");
-  for (const line of msgLines) {
-    c += textCentred(line, msgY, 13, "F3", [0.87, 0.84, 0.95]);
-    msgY -= 18;
-    if (msgY < 140) break; // safety margin
-  }
-
-  // Gold hairline
-  c += "0.84 0.72 0.48 RG 0.6 w " + `${PAGE_W / 2 - 60} 110 m ${PAGE_W / 2 + 60} 110 l S\n`;
-
-  c += textCentred(data.finalLine, 92, 12, "F3", [0.84, 0.72, 0.48]);
-  c += textCentred("- " + data.signature, 68, 11, "F2", [0.96, 0.94, 0.91]);
-
-  // ---- Corner roses ----
-  c += roseCorner(88, PAGE_H - 80, 26, false);
-  c += roseCorner(PAGE_W - 88, PAGE_H - 80, 26, false);
-  c += roseCorner(88, 80, 22, true);
-  c += roseCorner(PAGE_W - 88, 80, 22, true);
-
-  const contentBytes = new TextEncoder().encode(c);
+/** Assemble content stream + optional image XObject into a one-page PDF blob */
+function assemblePdf(content: string, photo: LoadedPhoto | null): Blob {
+  const contentBytes = new TextEncoder().encode(content);
 
   // ---- Assemble PDF ----
   const enc = new TextEncoder();
@@ -341,4 +225,125 @@ export async function buildKeepsakePdf(data: KeepsakeData): Promise<Blob> {
   push(`trailer\n<< /Size ${count + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
 
   return new Blob(chunks as BlobPart[], { type: "application/pdf" });
+}
+
+export async function buildKeepsakePdf(data: KeepsakeData): Promise<Blob> {
+  const rand = rng(20240314);
+  const cardPhoto = data.cardImageUrl ? await photoToJpeg(data.cardImageUrl) : null;
+  if (cardPhoto) {
+    // Full-card keepsake: contain-fit the artwork on midnight navy (never cropped or stretched)
+    let card = "";
+    card += "0.031 0.051 0.110 rg " + rect(0, 0, PAGE_W, PAGE_H) + " f\n";
+    card += "0.043 0.071 0.161 rg " + rect(0, PAGE_H - 260, PAGE_W, 260) + " f\n";
+    card += "0.020 0.027 0.050 rg " + rect(0, 0, PAGE_W, 220) + " f\n";
+    const margin = 36;
+    const fit = Math.min((PAGE_W - margin * 2) / cardPhoto.w, (PAGE_H - margin * 2) / cardPhoto.h);
+    const dw = cardPhoto.w * fit;
+    const dh = cardPhoto.h * fit;
+    const dx = (PAGE_W - dw) / 2;
+    const dy = (PAGE_H - dh) / 2;
+    card += `q ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)} cm /Im1 Do Q\n`;
+    return assemblePdf(card, cardPhoto);
+  }
+  const requested = data.photoUrl ? await photoToJpeg(data.photoUrl) : null;
+  const photo = requested || (await photoToJpeg(roseArtUrl));
+
+  // ---- Background & lighting ----
+  let c = "";
+  // Deep midnight gradient approximated with layered rectangles
+  c += "0.031 0.051 0.110 rg " + rect(0, 0, PAGE_W, PAGE_H) + " f\n";
+  c += "0.043 0.071 0.161 rg " + rect(0, PAGE_H - 260, PAGE_W, 260) + " f\n";
+  c += "0.020 0.027 0.050 rg " + rect(0, 0, PAGE_W, 220) + " f\n";
+
+  // Vignette
+  c += "0.020 0.027 0.050 rg 0.6 w\n";
+  for (let i = 0; i < 10; i++) {
+    const inset = i * 14;
+    c += `0.020 0.027 0.050 ${0.02 + i * 0.02} rg ` + rect(inset, inset, PAGE_W - inset * 2, PAGE_H - inset * 2) + " f\n";
+  }
+
+  // (No moon in the keepsake artwork — the star field carries the sky.)
+
+  // Stars
+  for (let i = 0; i < 140; i++) {
+    const x = rand() * PAGE_W;
+    const y = 120 + rand() * (PAGE_H - 200);
+    const r = 0.35 + rand() * 1.3;
+    const gold = rand() > 0.86;
+    c += (gold ? "0.84 0.72 0.48" : "0.96 0.94 0.91") + " rg " + circle(x, y, r) + " f\n";
+  }
+
+  // Gold double border with subtle glow
+  c += "0.84 0.72 0.48 RG 1.4 w " + rect(30, 30, PAGE_W - 60, PAGE_H - 60) + " S\n";
+  c += "0.84 0.72 0.48 RG 0.4 w " + rect(40, 40, PAGE_W - 80, PAGE_H - 80) + " S\n";
+  // Diamond finials where the borders meet
+  c += "0.84 0.72 0.48 rg " + diamond(30, 30, 5) + " f\n";
+  c += "0.84 0.72 0.48 rg " + diamond(PAGE_W - 30, 30, 5) + " f\n";
+  c += "0.84 0.72 0.48 rg " + diamond(30, PAGE_H - 30, 5) + " f\n";
+  c += "0.84 0.72 0.48 rg " + diamond(PAGE_W - 30, PAGE_H - 30, 5) + " f\n";
+
+  // ---- Header ----
+  let y = PAGE_H - 80;
+  c += setFont("F2", 8, [0.84, 0.72, 0.48]);
+  c += textCentred("A NIGHT WRITTEN IN FLOWERS", y, 8, "F2", [0.84, 0.72, 0.48]);
+  y -= 46;
+  c += textCentred("HAPPY BIRTHDAY", y, 32, "F1", [0.84, 0.72, 0.48]);
+  y -= 56;
+  c += textCentred(data.name, y, 44, "F1", [0.96, 0.94, 0.91]);
+  y -= 24;
+  c += textCentred(data.date.toUpperCase(), y, 9, "F2", [0.67, 0.64, 0.77]);
+
+  // ---- Photo / botanical artwork frame ----
+  const frameW = 210;
+  const frameH = 260;
+  const frameX = (PAGE_W - frameW) / 2;
+  const frameY = y - frameH - 26;
+  if (photo) {
+    // Cover the frame elegantly (clipped), with only a fine gold rim — no pale mount.
+    const scale = Math.max(frameW / photo.w, frameH / photo.h);
+    const dw = photo.w * scale;
+    const dh = photo.h * scale;
+    const dx = frameX + (frameW - dw) / 2;
+    const dy = frameY + (frameH - dh) / 2;
+    c += `q ${rect(frameX, frameY, frameW, frameH)} W n ${dw.toFixed(1)} 0 0 ${dh.toFixed(1)} ${dx.toFixed(1)} ${dy.toFixed(1)} cm /Im1 Do Q\n`;
+  } else {
+    // Celestial medallion fallback if the artwork itself cannot be loaded.
+    const mx = frameX + frameW / 2;
+    const my = frameY + frameH / 2;
+    c += "0.84 0.72 0.48 RG 1.0 w " + circle(mx, my, 78) + " S\n";
+    c += "0.84 0.72 0.48 RG 0.4 w " + circle(mx, my, 64) + " S\n";
+    c += "0.84 0.72 0.48 rg " + diamond(mx, my, 16) + " f\n";
+  }
+  c += "0.84 0.72 0.48 RG 1.1 w " + rect(frameX, frameY, frameW, frameH) + " S\n";
+  c += "0.84 0.72 0.48 RG 0.35 w " + rect(frameX - 5, frameY - 5, frameW + 10, frameH + 10) + " S\n";
+
+  // ---- Message below the photo ----
+  let msgY = frameY - 42;
+  c += setFont("F3", 15, [0.96, 0.94, 0.91]);
+  // Greeting in italic
+  const greetingLines = wrap(data.greeting, PAGE_W - 140, 15, "F3");
+  for (const line of greetingLines) {
+    c += textCentred(line, msgY, 15, "F3", [0.96, 0.94, 0.91]);
+    msgY -= 20;
+  }
+  msgY -= 10;
+
+  // Personal message in serif-italic (handwritten feel) at readable size
+  c += setFont("F3", 13, [0.87, 0.84, 0.95]);
+  const msgLines = wrap(data.message, PAGE_W - 140, 13, "F3");
+  for (const line of msgLines) {
+    c += textCentred(line, msgY, 13, "F3", [0.87, 0.84, 0.95]);
+    msgY -= 18;
+    if (msgY < 140) break; // safety margin
+  }
+
+  // Gold hairline
+  c += "0.84 0.72 0.48 RG 0.6 w " + `${PAGE_W / 2 - 60} 110 m ${PAGE_W / 2 + 60} 110 l S\n`;
+
+  c += textCentred(data.finalLine, 92, 12, "F3", [0.84, 0.72, 0.48]);
+  c += textCentred(data.signature, 68, 11, "F2", [0.96, 0.94, 0.91]);
+
+  // Corner ornamentation is carried by the border diamonds above.
+
+  return assemblePdf(c, photo);
 }
