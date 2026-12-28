@@ -9,9 +9,8 @@ const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig({
-  // Relative base so the built site works from any static host path
-  // (e.g. a GitHub Pages project subpath) and from the Arena preview.
-  base: "./",
+  // GitHub Pages project site for this repository.
+  base: "/midnight-elegance-birthday/",
   plugins: [react(), tailwindcss()],
   server: {
     host: "0.0.0.0",
