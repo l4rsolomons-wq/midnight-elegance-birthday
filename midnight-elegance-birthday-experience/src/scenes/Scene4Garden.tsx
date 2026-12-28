@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useRef, useState, type AnimationEvent, type ReactNode } from "react";
 import type { SceneProps } from "../lib/storage";
 import { config } from "../config";
 import { vars } from "../components/Botanicals";
+import { usePrefersReducedMotion } from "../lib/hooks";
 import { HedgeLeft, HedgeRight } from "../components/Silhouettes";
 import clusterBL from "../assets/scene2/garden-bl.webp";
 import clusterUR from "../assets/scene2/garden-ur.webp";
@@ -253,7 +254,10 @@ function CelestialSeed() {
   );
 }
 
-function RealFlower({ kind, className = "" }: { kind: FlowerLogoKind; className?: string }) {
+/** Memoized: garden re-renders (card open/close, spark bursts) must not
+    re-diff the stacked photographs of every flower. Props are plain
+    strings, so the shallow comparison is cheap and correct. */
+const RealFlower = memo(function RealFlower({ kind, className = "" }: { kind: FlowerLogoKind; className?: string }) {
   const src = REAL_FLOWERS[kind];
   return (
     <span className={`s4-photo-wrap s4-photo-${kind} ${className}`} data-flower={kind}>
@@ -263,21 +267,31 @@ function RealFlower({ kind, className = "" }: { kind: FlowerLogoKind; className?
       {kind === "sunflower" && <img className="s4-photo-flower s4-lay-head2" src={src} alt="" draggable={false} />}
     </span>
   );
-}
+});
 
 /** Scene 4 — The Interactive Flower Garden (premium) */
 export default function Scene4Garden({ progress, update, go }: SceneProps) {
   const flowers = config.flowers;
   const [selected, setSelected] = useState<number | null>(null);
+  /* Per-flower lifecycle: idle (bud) → blooming → available (bloomed, card
+     closed, tappable) → card open → close returns to available. The card
+     NEVER opens by itself: a finished bloom only makes the flower
+     available; she opens the message with a deliberate tap. */
   const [blooming, setBlooming] = useState<Set<number>>(new Set());
+  const [read, setRead] = useState<Set<number>>(new Set());
   const [spark, setSpark] = useState<{ i: number; n: number } | null>(null);
   const [secretOpen, setSecretOpen] = useState(false);
-  const pendingRef = useRef<number | undefined>(undefined);
+  const reducedMotion = usePrefersReducedMotion();
   const [closing, setClosing] = useState(false);
   const closeRef = useRef<number | undefined>(undefined);
   const [bouquetOpen, setBouquetOpen] = useState(false);
   const [bouquetClosing, setBouquetClosing] = useState(false);
   const bouquetCloseRef = useRef<number | undefined>(undefined);
+  /* Safety-net timers ONLY: a bloom normally completes via the s4Settle
+     animationend, a card close via s4CardOut. These fire just past the CSS
+     durations in case an event is ever missed (hidden tab, interrupted
+     animation), so a flower can never get stuck mid-bloom. */
+  const bloomTimers = useRef<Map<number, number>>(new Map());
 
   /* Moonless in this scene, as in Scene 2: the shared sky's moon and halo
      fade away while the garden is open and return untouched elsewhere.
@@ -292,7 +306,8 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
 
   useEffect(
     () => () => {
-      if (pendingRef.current) window.clearTimeout(pendingRef.current);
+      bloomTimers.current.forEach((t) => window.clearTimeout(t));
+      bloomTimers.current.clear();
       if (closeRef.current) window.clearTimeout(closeRef.current);
       if (bouquetCloseRef.current) window.clearTimeout(bouquetCloseRef.current);
     },
@@ -314,17 +329,29 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [selected, bouquetOpen]);
 
+  /** Idempotent close finalizer — reached by the s4CardOut animationend
+      normally, or by the safety timer if that event is ever missed. */
+  const finalizeClose = () => {
+    if (closeRef.current) {
+      window.clearTimeout(closeRef.current);
+      closeRef.current = undefined;
+    }
+    setSelected(null);
+    setClosing(false);
+  };
+
   const closeCard = () => {
     if (selected === null || closing) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reducedMotion) {
       setSelected(null);
       return;
     }
     setClosing(true);
-    closeRef.current = window.setTimeout(() => {
-      setSelected(null);
-      setClosing(false);
-    }, 360);
+    closeRef.current = window.setTimeout(finalizeClose, 450);
+  };
+
+  const onCardAnimEnd = (e: AnimationEvent) => {
+    if (e.animationName === "s4CardOut") finalizeClose();
   };
 
   const openBouquet = () => {
@@ -333,17 +360,33 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
     setBouquetOpen(true);
   };
 
+  const finalizeBouquetClose = () => {
+    if (bouquetCloseRef.current) {
+      window.clearTimeout(bouquetCloseRef.current);
+      bouquetCloseRef.current = undefined;
+    }
+    setBouquetOpen(false);
+    setBouquetClosing(false);
+  };
+
   const closeBouquet = () => {
     if (!bouquetOpen || bouquetClosing) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reducedMotion) {
       setBouquetOpen(false);
       return;
     }
     setBouquetClosing(true);
-    bouquetCloseRef.current = window.setTimeout(() => {
-      setBouquetOpen(false);
-      setBouquetClosing(false);
-    }, 360);
+    bouquetCloseRef.current = window.setTimeout(finalizeBouquetClose, 450);
+  };
+
+  const onBouquetAnimEnd = (e: AnimationEvent) => {
+    if (e.animationName === "s4CardOut") finalizeBouquetClose();
+  };
+
+  /** Records that a flower's message has been read at least once, so its
+      label can say "again" and its invitation cue can calm down. */
+  const markRead = (i: number) => {
+    setRead((r) => (r.has(i) ? r : new Set(r).add(i)));
   };
 
   /** From the bouquet's flower list back into that flower's message card. */
@@ -351,34 +394,58 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
     if (bouquetCloseRef.current) window.clearTimeout(bouquetCloseRef.current);
     setBouquetClosing(false);
     setBouquetOpen(false);
+    markRead(i);
     setSelected(i);
   };
 
-  const openFlower = (i: number) => {
-    if (pendingRef.current) window.clearTimeout(pendingRef.current);
-    const isNew = !opened.has(i);
-    setSpark({ i, n: (spark?.n ?? 0) + 1 });
-    if (isNew) {
-      update({ opened: [...progress.opened, i] });
-      setBlooming((b) => new Set(b).add(i));
-      window.setTimeout(() => {
-        setBlooming((b) => {
-          const n = new Set(b);
-          n.delete(i);
-          return n;
-        });
-      }, 3200);
-      /* Let the bloom be seen first; the message follows a breath later.
-         Reduced-motion visitors go straight to the message. */
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reducedMotion) {
-        setSelected(i);
-      } else {
-        pendingRef.current = window.setTimeout(() => setSelected(i), 2750);
-      }
-    } else {
-      setSelected(i);
+  /** Bloom finished (s4Settle animationend, or the safety timer): the
+      flower becomes AVAILABLE — bloomed and tappable, card still closed.
+      Idempotent, so the event and the timer can race harmlessly. */
+  const completeBloom = (i: number) => {
+    const t = bloomTimers.current.get(i);
+    if (t) {
+      window.clearTimeout(t);
+      bloomTimers.current.delete(i);
     }
+    setBlooming((b) => {
+      if (!b.has(i)) return b;
+      const n = new Set(b);
+      n.delete(i);
+      return n;
+    });
+  };
+
+  const onFlowerAnimEnd = (i: number) => (e: AnimationEvent) => {
+    /* s4Settle (2.8s) is the longest bloom layer; its end means the bloom
+       has genuinely finished. The other layers' ends bubble up ignored. */
+    if (e.animationName === "s4Settle") completeBloom(i);
+  };
+
+  /**
+   * One deliberate tap per step:
+   *  - idle flower      → bloom begins (the card does NOT follow automatically)
+   *  - blooming flower  → tap ignored; no accidental opens mid-bloom
+   *  - available flower → her tap opens the message card
+   * With reduced motion there is no bloom animation to wait for: the flower
+   * becomes available at once — and still waits for her tap to open.
+   */
+  const openFlower = (i: number) => {
+    if (selected !== null || bouquetOpen) return;
+    if (blooming.has(i)) return;
+    setSpark({ i, n: (spark?.n ?? 0) + 1 });
+    if (opened.has(i)) {
+      markRead(i);
+      setSelected(i);
+      return;
+    }
+    update({ opened: [...progress.opened, i] });
+    if (reducedMotion) return;
+    setBlooming((b) => new Set(b).add(i));
+    /* Safety net only — the s4Settle animationend normally completes the
+       bloom at 2.8s. If it is ever missed (hidden tab, interrupted
+       animation, the all-lit garden retiming the last bloom), this fires
+       just past it so the flower is never stuck. */
+    bloomTimers.current.set(i, window.setTimeout(() => completeBloom(i), 3100));
   };
 
   const current = selected !== null ? flowers[selected] : null;
@@ -409,12 +476,23 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
             {flowers.map((f, i) => {
               const isOpen = opened.has(i);
               const isBlooming = blooming.has(i);
+              const isAvailable = isOpen && !isBlooming;
+              const hasRead = read.has(i);
               return (
                 <button
                   key={f.category}
-                  className={`flower-card${isOpen ? " discovered" : ""}${isBlooming ? " is-blooming" : ""}`}
+                  className={`flower-card${isOpen ? " discovered" : ""}${isBlooming ? " is-blooming" : ""}${isAvailable ? " is-available" : ""}${hasRead ? " is-read" : ""}`}
                   onClick={() => openFlower(i)}
-                  aria-label={`${f.category} flower${isOpen ? ", opened" : ", not yet opened"}`}
+                  onAnimationEnd={onFlowerAnimEnd(i)}
+                  aria-label={`${f.category} flower${
+                    isBlooming
+                      ? ", blooming"
+                      : isAvailable
+                        ? hasRead
+                          ? ", tap to read again"
+                          : ", bloomed — tap to read your message"
+                        : ", tap to bloom"
+                  }`}
                 >
                   {!isOpen && <span className="flower-hint" aria-hidden="true" />}
                   <span className="flower-glow-ring" />
@@ -500,7 +578,9 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
                       })}
                   </span>
                   <span className="cat">{f.category}</span>
-                  {isOpen && <span className="state">Tap to read again</span>}
+                  {isOpen && (
+                    <span className="state">{isBlooming ? "" : hasRead ? "Tap to read again" : "✦ Tap to read"}</span>
+                  )}
                 </button>
               );
             })}
@@ -596,6 +676,7 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
         <div className={`overlay s4-overlay${closing ? " is-closing" : ""}`} role="presentation" onClick={closeCard}>
           <div
             className={`message-card${closing ? " is-closing" : ""}`}
+            onAnimationEnd={onCardAnimEnd}
             role="dialog"
             aria-modal="true"
             aria-labelledby="flower-title"
@@ -634,6 +715,7 @@ export default function Scene4Garden({ progress, update, go }: SceneProps) {
         >
           <div
             className={`s4-bouquet-card${bouquetClosing ? " is-closing" : ""}`}
+            onAnimationEnd={onBouquetAnimEnd}
             role="dialog"
             aria-modal="true"
             aria-labelledby="bouquet-title"
