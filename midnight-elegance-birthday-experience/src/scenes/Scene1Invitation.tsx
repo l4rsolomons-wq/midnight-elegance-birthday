@@ -42,6 +42,11 @@ export default function Scene1Invitation({ music, go, onBurst }: SceneProps) {
   const openInvitation = () => {
     if (isOpen || openedHere.current) return;
     openedHere.current = true;
+    // The soundtrack begins with this very click — inside the user gesture
+    // (so browsers permit playback) and together with, not after, the
+    // envelope animation. The single useMusic instance in App keeps it
+    // playing uninterrupted across every scene.
+    if (music.hasTrack) music.start();
     // The pressed control is about to disappear, so hold focus in the scene meanwhile
     rootRef.current?.focus({ preventScroll: true });
     if (reduced) {
