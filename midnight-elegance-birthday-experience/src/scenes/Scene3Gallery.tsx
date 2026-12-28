@@ -441,7 +441,7 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
         <span className="mem3-polaroid">
           <span className="mem3-window">
             {src ? (
-              <img src={src} alt={photos[i].alt || captionFor(i)} draggable={false} onLoad={measure(i)} />
+              <img src={src} alt={photos[i].alt || captionFor(i)} draggable={false} loading="lazy" onLoad={measure(i)} />
             ) : (
               placeholderFor(i)
             )}

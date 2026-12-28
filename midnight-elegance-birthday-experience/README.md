@@ -35,7 +35,7 @@ Everything personal lives in **`src/config.ts`**. Anything in `[square brackets]
 ```bash
 npm install
 npm run dev      # local preview
-npm run build    # produces dist/index.html (single file)
+npm run build    # produces the dist/ folder (index.html + assets/)
 ```
 
 Deploy the `dist/` folder to any static host (Netlify, Vercel, GitHub Pages) to get a shareable URL.
