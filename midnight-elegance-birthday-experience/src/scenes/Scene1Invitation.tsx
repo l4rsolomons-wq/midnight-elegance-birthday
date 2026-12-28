@@ -1,124 +1,171 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SceneProps } from "../lib/storage";
+import { usePrefersReducedMotion, useTimeouts } from "../lib/hooks";
 import { config } from "../config";
-import { Rose, SealRose } from "../components/Botanicals";
-import { HedgeLeft, HedgeRight } from "../components/Silhouettes";
+import { vars } from "../components/Botanicals";
+import WaxSeal from "../components/WaxSeal";
+import RoseBackdrop from "../components/RoseBackdrop";
+import "./Scene1Invitation.css";
 
-/** Scene 1 — The Midnight Invitation (3D envelope) */
-export default function Scene1Invitation({ progress, music, onBurst, go }: SceneProps) {
-  const [opened, setOpened] = useState(progress.maxScene > 0);
+type Phase = "closed" | "opening" | "open";
+
+/** Milestone after the seal is pressed. Keep in step with the delays in Scene1Invitation.css. */
+const SETTLED_MS = 4800;
+
+/** Short names are set larger; long ones step down so they always fit the card and envelope */
+const nameScale = Math.max(0.5, Math.min(1.25, 13 / Math.max(1, config.name.length)));
+
+function StarRule({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 120 12" aria-hidden="true">
+      <path d="M0 6 H50 M70 6 H120" stroke="currentColor" strokeWidth="0.6" />
+      <path d="M60 0 Q60.7 5.3 66 6 Q60.7 6.7 60 12 Q59.3 6.7 54 6 Q59.3 5.3 60 0Z" fill="currentColor" />
+    </svg>
+  );
+}
+
+/** Scene 1 — The Midnight Invitation */
+export default function Scene1Invitation({ music, go, onBurst }: SceneProps) {
+  // Every entry starts closed: saved progress, revisits and remounts never
+  // auto-open the envelope. It opens only when the visitor activates it.
+  const [phase, setPhase] = useState<Phase>("closed");
+  const [departing, setDeparting] = useState(false);
+  const reduced = usePrefersReducedMotion();
+  const schedule = useTimeouts();
+  const rootRef = useRef<HTMLElement>(null);
+  const continueRef = useRef<HTMLButtonElement>(null);
+  const openedHere = useRef(false);
+
+  const isOpen = phase !== "closed";
+  const settled = phase === "open";
 
   const openInvitation = () => {
-    if (opened) return;
-    setOpened(true);
-    onBurst();
+    if (isOpen || openedHere.current) return;
+    openedHere.current = true;
+    // The pressed control is about to disappear, so hold focus in the scene meanwhile
+    rootRef.current?.focus({ preventScroll: true });
+    if (reduced) {
+      setPhase("open");
+      return;
+    }
+    setPhase("opening");
+    schedule(() => setPhase("open"), SETTLED_MS);
+    // The petal gust is released as the letter settles, not mid-rise: mounting
+    // it during the card's travel cost frames, and the Ambient layer is
+    // paused while the envelope opens, so it could only ever play afterwards.
+    schedule(() => onBurst(), SETTLED_MS);
   };
 
+  // Hand focus to "Continue" once revealed, unless she has already moved elsewhere
+  useEffect(() => {
+    if (!settled || !openedHere.current) return;
+    const active = document.activeElement;
+    if (active === rootRef.current || active === document.body) continueRef.current?.focus();
+  }, [settled]);
+
+  const continueOn = () => {
+    if (departing) return;
+    setDeparting(true);
+    go(1);
+  };
+
+  // Freeze the shared Ambient loops while the envelope opens, so decorative
+  // motion never competes with the envelope animation for frame time.
+  useEffect(() => {
+    if (phase !== "opening") return;
+    const el = document.documentElement;
+    el.classList.add("inv-opening");
+    return () => el.classList.remove("inv-opening");
+  }, [phase]);
+
+  const stateClass = [
+    "inv",
+    isOpen && "is-open",
+    phase === "opening" && "is-opening",
+    settled && "is-settled",
+    departing && "is-departing",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <>
-      {/* Distant rose silhouette */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          inset: 0,
-          display: "grid",
-          placeItems: "center",
-          pointerEvents: "none",
-          zIndex: 1,
-        }}
-      >
-        <div style={{ width: "min(92vw, 560px)", opacity: 0.18 }}>
-          <Rose className="bloom glow-rose" />
-        </div>
-      </div>
+    <section ref={rootRef} className={stateClass} tabIndex={-1} aria-labelledby="inv-heading">
+      <h1 id="inv-heading" className="inv-sr">
+        An invitation for {config.name}
+      </h1>
 
-      <div className="silhouette left" aria-hidden="true">
-        <HedgeLeft />
-      </div>
-      <div className="silhouette right" aria-hidden="true">
-        <HedgeRight />
-      </div>
+      {/* Midnight rose garden backdrop (shared with Scene 3; no moon) */}
+      <RoseBackdrop />
 
-      <div className="scene-inner" style={{ position: "relative", zIndex: 2 }}>
-        <p className="lead fade-in d1">
-          {config.invitationLine1}
-          <br />
-          {config.invitationLine2}
-        </p>
-
-        <div className="envelope-wrap fade-in d2" style={{ margin: "6px 0" }}>
-          <div className={`envelope navy${opened ? " is-open" : ""}`}>
-            <div className="env-back" />
-            <div className="env-emboss" />
-            <div className="env-sides">
-              <div className="env-side-left" />
-              <div className="env-side-right" />
-            </div>
-
-            <div className="env-letter">
-              <small>A private invitation</small>
-              <span style={{ marginTop: 10, fontFamily: "var(--serif)", fontStyle: "italic", color: "#3a1a2a" }}>
-                Tonight belongs to you.
-              </span>
-            </div>
-
-            <div className="env-front" />
-            <div className="env-front-fold-line left" />
-            <div className="env-front-fold-line" />
-            <div className="env-flap" />
-            <div className="env-flap-score" />
-
-            <div className="env-addressee" style={{ top: "58%", opacity: opened ? 0 : 1, transition: "opacity 0.6s ease" }}>
-              For {config.name}
-            </div>
-
-            <button
-              className="env-seal"
-              onClick={openInvitation}
-              disabled={opened}
-              aria-label="Open the wax seal"
-            >
-              <SealRose />
-            </button>
-          </div>
+      <div className="inv-layout" style={vars({ "--name-scale": nameScale })}>
+        <div className="inv-intro">
+          <p className="lead">{config.invitationLine1}</p>
+          <StarRule className="inv-intro-rule" />
+          <p className="lead">{config.invitationLine2}</p>
         </div>
 
-        {!opened && (
-          <button className="btn fade-in d3" onClick={openInvitation}>
-            {config.invitationButton}
-          </button>
-        )}
+        <div className="inv-stage">
+          <div className="inv-halo" aria-hidden="true" />
 
-        {opened && (
-          <div className="fade-in d1" style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "center" }}>
-            <div className="hairline" />
-            <p className="hand">{config.invitationAfter}</p>
+          <div className="inv-enter" onClick={isOpen ? undefined : openInvitation}>
+            <div className="inv-shadow" aria-hidden="true" />
+            <div className="inv-back" aria-hidden="true" />
 
-            <div className="btn-row">
+            <div className="inv-card" aria-hidden={!isOpen}>
+              <span className="inv-card-name">{config.name}</span>
+              <StarRule className="inv-card-rule" />
+              <span className="inv-card-line">{config.invitationCardLine}</span>
+            </div>
+
+            <div className="inv-front" aria-hidden="true" />
+
+            <div className="inv-flap" aria-hidden="true">
+              <div className="inv-flap-face inv-flap-lining" />
+              <div className="inv-flap-face inv-flap-outer" />
+            </div>
+
+            {!settled && (
               <button
-                className="btn"
-                onClick={music.start}
-                disabled={!music.hasTrack || music.playing}
-                aria-label="Start the music"
+                className="inv-seal"
+                onClick={openInvitation}
+                disabled={isOpen}
+                aria-label="Break the wax seal to open your invitation"
               >
-                {music.playing ? "Music playing" : "Play the music"}
+                <WaxSeal breaking={isOpen} />
               </button>
-              <button className="btn solid" onClick={() => go(1)}>
-                Continue
-              </button>
-            </div>
-
-            {!music.hasTrack && (
-              <p className="muted" style={{ fontSize: "0.8rem", maxWidth: "40ch" }}>
-                No song has been added yet. Add your favourite track in <code>src/config.ts</code> and it will begin
-                here.
-              </p>
             )}
-            {music.error && <p className="muted" style={{ fontSize: "0.8rem" }}>{music.error}</p>}
           </div>
-        )}
+        </div>
+
+        {/* Supporting message and actions, revealed once the letter has settled */}
+        <div className="inv-panel">
+          <div className="inv-after">
+            <p className="inv-message">{config.invitationAfter}</p>
+            <div className="inv-actions">
+              <div className="btn-row">
+                {music.hasTrack && (
+                  /* aria-disabled rather than disabled, so keyboard focus survives the press */
+                  <button
+                    className="btn inv-music"
+                    onClick={music.playing ? undefined : music.start}
+                    aria-disabled={music.playing}
+                  >
+                    {music.playing ? "Music playing" : "Play the music"}
+                  </button>
+                )}
+                <button ref={continueRef} className="btn solid inv-continue" onClick={continueOn}>
+                  Continue
+                </button>
+              </div>
+              {music.hasTrack && (
+                <p className="inv-note" role="status">
+                  {music.error && "Music couldn’t start. Try again or continue."}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
-    </>
+    </section>
   );
 }

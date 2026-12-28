@@ -1,0 +1,281 @@
+/* ==========================================================
+   SCENE 6 — FINAL BIRTHDAY KEEPSAKE
+   Scoped to Scene 6 (.s6 / .s6-*) and imported only by
+   Scene6Keepsake.tsx.
+   ========================================================== */
+
+/* ---------- Moonless here too, so the wish flows straight into the keepsake ---------- */
+html[data-moon="off"] .ambient .moon,
+html[data-moon="off"] .ambient .moon-halo {
+  animation: none;
+  opacity: 0;
+}
+
+/* ---------- Midnight rose garden backdrop (opaque from the first frame) ---------- */
+.s6-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 26%, rgba(214, 183, 122, 0.1), transparent 44%),
+    radial-gradient(ellipse at 10% 90%, rgba(143, 44, 77, 0.2), transparent 55%),
+    radial-gradient(ellipse at 90% 6%, rgba(64, 86, 152, 0.18), transparent 52%),
+    linear-gradient(180deg, #0a1124 0%, #05070f 62%, #03040a 100%);
+}
+.s6-roses {
+  position: absolute;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  animation: s6RoseIn 2.8s ease-out both;
+}
+.s6-roses-tl {
+  left: -3%;
+  top: -4%;
+  width: min(27vw, 390px);
+  transform: scaleX(-1);
+  --ro: 0.36;
+  filter: brightness(0.9) saturate(0.95);
+  animation-delay: 0.3s;
+}
+.s6-roses-tr {
+  right: -2.5%;
+  top: -4%;
+  width: min(31vw, 430px);
+  --ro: 0.46;
+  filter: brightness(0.92) saturate(0.96);
+  animation-delay: 0.45s;
+}
+.s6-roses-bl {
+  left: -2.5%;
+  bottom: -3.5%;
+  width: min(52vw, 680px);
+  --ro: 0.44;
+  filter: brightness(0.92) saturate(0.97);
+  animation-delay: 0.6s;
+}
+.s6-roses-br {
+  right: -2.5%;
+  bottom: -3.5%;
+  width: min(31vw, 430px);
+  transform: scaleX(-1);
+  --ro: 0.32;
+  filter: brightness(0.9) saturate(0.95);
+  animation-delay: 0.75s;
+}
+.s6-roses-tl, .s6-roses-tr {
+  -webkit-mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+  mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+}
+.s6-roses-bl, .s6-roses-br {
+  -webkit-mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+  mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+}
+@keyframes s6RoseIn {
+  from { opacity: 0; }
+  to { opacity: var(--ro, 0.45); }
+}
+.s6-glow {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(92vw, 780px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 201, 122, 0.13) 0%, rgba(232, 201, 122, 0.04) 45%, transparent 68%);
+  filter: blur(6px);
+  animation: s6GlowPulse 8s ease-in-out infinite alternate;
+}
+@keyframes s6GlowPulse {
+  from { opacity: 0.7; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+.s6-mist {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -10%;
+  height: 46%;
+  background:
+    radial-gradient(ellipse 52% 90% at 16% 100%, rgba(168, 184, 228, 0.13), transparent 70%),
+    radial-gradient(ellipse 58% 95% at 52% 108%, rgba(150, 164, 214, 0.09), transparent 72%),
+    radial-gradient(ellipse 48% 90% at 86% 100%, rgba(143, 44, 77, 0.13), transparent 70%);
+  filter: blur(8px);
+  opacity: 0;
+  animation:
+    s6MistFade 3s ease-out 0.5s both,
+    s6MistDrift 30s ease-in-out infinite alternate;
+}
+@keyframes s6MistFade {
+  from { opacity: 0; }
+  to { opacity: 0.38; }
+}
+@keyframes s6MistDrift {
+  from { transform: translate3d(-1.6vw, 0, 0); }
+  to { transform: translate3d(1.6vw, -0.8vh, 0); }
+}
+.s6-drift-petal {
+  position: absolute;
+  top: -6%;
+  height: auto;
+  opacity: 0.5;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: brightness(0.95) saturate(1.02);
+  animation: s6PetalFall var(--s6dur, 22s) linear var(--s6delay, 0s) infinite;
+}
+@keyframes s6PetalFall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.55; }
+  50% { transform: translate3d(calc(var(--s6dx, 0px) * 0.5 + 14px), 52vh, 0) rotate(170deg); }
+  92% { opacity: 0.45; }
+  100% { transform: translate3d(var(--s6dx, 0px), 108vh, 0) rotate(330deg); opacity: 0; }
+}
+.s6-mote {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffeec2, rgba(232, 201, 122, 0));
+  box-shadow: 0 0 7px rgba(232, 201, 122, 0.7);
+  opacity: 0;
+  animation: s6MoteDrift var(--s6dur, 7s) ease-in-out var(--s6delay, 0s) infinite alternate;
+}
+@keyframes s6MoteDrift {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.8); }
+  35% { opacity: 0.75; }
+  100% { opacity: 0.25; transform: translate3d(6px, -16px, 0) scale(1.15); }
+}
+
+/* ---------- The veiled moment: "One last thing…" ---------- */
+.s6-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 0 24px;
+  text-align: center;
+  pointer-events: none;
+}
+.s6-intro.is-out {
+  animation: s6IntroOut 0.9s ease both;
+}
+@keyframes s6IntroOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.s6-intro-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(80vw, 520px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 196, 0.22) 0%, rgba(232, 201, 122, 0.08) 45%, transparent 68%);
+  filter: blur(4px);
+  animation: s6IntroGlow 3.6s ease-in-out infinite alternate;
+}
+@keyframes s6IntroGlow {
+  from { opacity: 0.55; transform: translate(-50%, -50%) scale(0.94); }
+  to { opacity: 0.95; transform: translate(-50%, -50%) scale(1.05); }
+}
+.s6-intro-text {
+  position: relative;
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.2;
+  color: #f3e2b3;
+  text-shadow: 0 0 26px rgba(232, 201, 122, 0.35), 0 0 60px rgba(232, 201, 122, 0.14);
+  animation: s6IntroIn 1.4s var(--ease) 0.35s both;
+}
+@keyframes s6IntroIn {
+  from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* ---------- The keepsake print ---------- */
+.scene-inner.s6-inner {
+  max-width: 760px;
+  gap: clamp(20px, 3vh, 30px);
+  padding-top: clamp(4px, 2vh, 16px);
+}
+.s6-print {
+  position: relative;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  text-align: center;
+  animation: s6PrintIn 1.9s var(--ease) both;
+}
+@keyframes s6PrintIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.965); filter: blur(8px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+.s6-rise { animation: s6RiseIn 1.25s var(--ease) both; }
+@keyframes s6RiseIn {
+  from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* The supplied birthday-card artwork, shown whole at its natural aspect ratio */
+.s6-card-frame {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.62),
+    0 0 80px rgba(214, 183, 122, 0.1);
+}
+.s6-card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1199 / 1312;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.s6-notice { margin: 0; font-size: 0.88rem; }
+
+/* ---------- Controls: keep primary, restart secondary ---------- */
+.s6-actions .btn { min-width: min(250px, 100%); }
+/* Keep = shared .btn.solid, again = shared outline .btn (index.css). */
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .s6-roses-bl { width: 64vw; }
+  .s6-roses-tr { width: 40vw; }
+  .s6-roses-tl, .s6-roses-br { width: 32vw; }
+}
+@media (max-width: 680px) {
+  .s6-roses-bl { width: 82vw; left: -5%; bottom: 6%; }
+  .s6-roses-tr { width: 46vw; right: -4%; top: -2%; }
+  .s6-roses-tl { width: 38vw; --ro: 0.3; }
+  .s6-roses-br { width: 38vw; --ro: 0.26; }
+  .s6-print { width: 100%; }
+  .s6-actions { flex-direction: column; width: min(92vw, 340px); }
+  .s6-actions .btn { width: 100%; }
+}
+@media (max-width: 420px) {
+  .s6-print { width: 100%; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .s6-print { width: min(58vh, 620px); }
+  .s6-roses-bl { width: 44vw; }
+  .s6-roses-tr { width: 25vw; }
+  .s6-roses-tl, .s6-roses-br { width: 23vw; }
+}
+
+/* ---------- Reduced motion: the finished keepsake, immediately ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .s6-drift-petal, .s6-mote { display: none; }
+  .s6-intro { display: none; }
+  .s6-roses { opacity: var(--ro, 0.45); animation: none; }
+  .s6-mist { animation: none; opacity: 0.38; }
+  .s6-glow, .s6-print, .s6-rise, .s6-intro-text { animation: none !important; }
+}

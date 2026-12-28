@@ -1,0 +1,371 @@
+/* ==========================================================
+   SCENE 2 — MIDNIGHT ROSE GARDEN REVEAL
+   Everything is scoped under .rg / .rg-*, so no other
+   scene is affected. The shared Ambient sky (moon, stars,
+   motes, fireflies) sits beneath this layer, as before.
+
+   Entrance timeline (seconds after the scene appears):
+     0.0  dusk vignette (index.css), garden clusters begin to fade in
+     0.4  low mist settles
+     0.65 date eyebrow
+     1.0  her name — the focal point
+     2.3  HAPPY BIRTHDAY heading, letter-spacing settling
+     3.05 gold rule
+     3.25 subheading
+     3.8  birthday message card
+     4.55 CTA ("Let's make some memories")
+   All entrance animations use `backwards` fill, so once played,
+   nothing overrides the button's hover/focus behaviour.
+   ========================================================== */
+
+/* ---------- Moonless in this scene ----------
+   Scene 2 sets html[data-moon="off"] while mounted (Scene2Reveal.tsx).
+   The shared sky's moon and its halo fade away here — no replacement
+   object, just stars and atmosphere — and return in every other scene.
+   Scene 1 is untouched: this attribute exists only on this route. */
+
+.ambient .moon,
+.ambient .moon-halo {
+  transition: opacity 1s ease;
+}
+html[data-moon="off"] .ambient .moon,
+html[data-moon="off"] .ambient .moon-halo {
+  animation: none;
+  opacity: 0;
+}
+
+/* ---------- Garden layer ---------- */
+
+.rg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Photographic rose clusters, melted into the corners */
+.rg-cluster {
+  position: absolute;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.rg-bl {
+  left: -2.5%;
+  bottom: -3.5%;
+  width: min(57vw, 730px);
+  filter: brightness(1.03) saturate(1.0);
+  -webkit-mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+  mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+  animation: rgFade 3s ease-out 0.15s both;
+}
+.rg-ur {
+  right: -2.5%;
+  top: -4%;
+  width: min(34vw, 460px);
+  filter: brightness(0.96) saturate(0.96);
+  -webkit-mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+  mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+  animation: rgFade 3.4s ease-out 0.45s both;
+}
+/* A touch deeper than the shared vignette, for a quieter, richer night */
+.rg .reveal-dusk {
+  background: radial-gradient(ellipse at 50% 58%, rgba(0, 0, 0, 0) 18%, rgba(0, 0, 0, 0.62) 100%);
+}
+.rg .spotlight {
+  opacity: 0.88;
+  /* Melt the radial gradient's edge so no halo ring reads behind the name */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 40%, transparent 68%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 40%, transparent 68%);
+}
+
+@keyframes rgFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Low mist banks along the garden floor, drifting almost imperceptibly */
+.rg-mist {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -10%;
+  height: 48%;
+  background:
+    radial-gradient(ellipse 52% 90% at 16% 100%, rgba(168, 184, 228, 0.16), transparent 70%),
+    radial-gradient(ellipse 58% 95% at 52% 108%, rgba(150, 164, 214, 0.12), transparent 72%),
+    radial-gradient(ellipse 48% 90% at 86% 100%, rgba(143, 44, 77, 0.13), transparent 70%);
+  filter: blur(8px);
+  opacity: 0;
+  animation:
+    rgMistFade 3.4s ease-out 0.4s both,
+    rgMistDrift 30s ease-in-out infinite alternate;
+}
+@keyframes rgMistFade {
+  from { opacity: 0; }
+  to { opacity: 0.6; }
+}
+@keyframes rgMistDrift {
+  from { transform: translate3d(-1.6vw, 0, 0); }
+  to { transform: translate3d(1.6vw, -0.8vh, 0); }
+}
+
+/* ---------- Drifting petals ---------- */
+
+.rg-petals {
+  position: absolute;
+  inset: 0;
+}
+.rg-petal {
+  position: absolute;
+  top: -48px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  opacity: 0;
+  will-change: transform;
+}
+.rg-petal { filter: brightness(0.88) saturate(1.04); }
+.rg-petal.far { filter: blur(1px) brightness(0.68) saturate(1.02); }
+.rg-petal.pv-a { animation: rgPetalA var(--dur, 22s) linear var(--delay, 0s) infinite; }
+.rg-petal.pv-b {
+  animation: rgPetalB var(--dur, 26s) linear var(--delay, 0s) infinite;
+  animation-timing-function: cubic-bezier(0.35, 0.55, 0.45, 1);
+}
+
+/* Two unrelated fall paths; per-petal sway, spin, speed and delay keep them out of sync */
+@keyframes rgPetalA {
+  0% { opacity: 0; transform: translate3d(0, -3vh, 0) rotate(0deg); }
+  9% { opacity: var(--po, 0.7); }
+  30% { transform: translate3d(calc(var(--sway, 40px) * 0.85), 26vh, 0) rotate(calc(var(--spin, 200deg) * 0.3)); }
+  55% { transform: translate3d(calc(var(--sway, 40px) * -0.45), 54vh, 0) rotate(calc(var(--spin, 200deg) * 0.62)); }
+  82% { opacity: calc(var(--po, 0.7) * 0.7); }
+  100% { opacity: 0; transform: translate3d(calc(var(--sway, 40px) * 0.55), 107vh, 0) rotate(var(--spin, 200deg)); }
+}
+@keyframes rgPetalB {
+  0% { opacity: 0; transform: translate3d(0, -3vh, 0) rotate(0deg); }
+  12% { opacity: var(--po, 0.6); }
+  36% { transform: translate3d(calc(var(--sway, 40px) * -0.9), 34vh, 0) rotate(calc(var(--spin, 240deg) * -0.35)); }
+  64% { transform: translate3d(calc(var(--sway, 40px) * 0.4), 66vh, 0) rotate(calc(var(--spin, 240deg) * -0.7)); }
+  84% { opacity: calc(var(--po, 0.6) * 0.65); }
+  100% { opacity: 0; transform: translate3d(calc(var(--sway, 40px) * -0.5), 107vh, 0) rotate(calc(var(--spin, 240deg) * -1)); }
+}
+
+/* ---------- Entrance choreography ---------- */
+
+.rg-inner { z-index: 2; gap: clamp(9px, 1.6vh, 14px); max-width: 720px; }
+/* Scene 2 carries the full birthday message, so it reclaims a little of the
+   shared scene padding (scoped to this scene only via :has) */
+.scene:has(> .rg-inner) { padding-top: 56px; padding-bottom: calc(var(--nav-h) + 16px); }
+
+.rg-eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.34em;
+  /* Compensate the trailing letter-space so the line sits optically centred */
+  margin-right: -0.34em;
+  animation: rgUp 1.7s var(--ease) 0.65s backwards;
+}
+
+.rg-name {
+  font-family: var(--serif);
+  font-weight: 500;
+  color: var(--ivory);
+  font-size: clamp(2.4rem, 8vw, 4.2rem);
+  line-height: 1.04;
+  letter-spacing: 0.05em;
+  margin: 0.08em 0 0;
+  text-shadow:
+    0 0 44px rgba(214, 183, 122, 0.26),
+    0 0 90px rgba(104, 29, 56, 0.22);
+  animation: rgName 2.4s cubic-bezier(0.19, 0.61, 0.22, 1) 1s backwards;
+}
+@keyframes rgName {
+  0% { opacity: 0; letter-spacing: 0.17em; filter: blur(10px); transform: translateY(18px); }
+  55% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; letter-spacing: 0.05em; filter: blur(0); transform: translateY(0); }
+}
+
+.rg-heading {
+  font-size: clamp(1.35rem, 5vw, 2.55rem);
+  line-height: 1.15;
+  letter-spacing: 0.22em;
+  margin-right: -0.22em;
+  margin-top: 0.1em;
+  color: var(--gold);
+  animation: rgHeading 2.1s var(--ease) 2.3s backwards;
+}
+@keyframes rgHeading {
+  0% { opacity: 0; letter-spacing: 0.32em; filter: blur(7px); transform: translateY(10px); }
+  100% { opacity: 1; letter-spacing: 0.22em; filter: blur(0); transform: translateY(0); }
+}
+
+.rg-rule {
+  animation: rgRule 1.4s var(--ease) 3.05s backwards;
+}
+@keyframes rgRule {
+  0% { opacity: 0; transform: scaleX(0); }
+  100% { opacity: 0.8; transform: scaleX(1); }
+}
+
+.rg-sub {
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+  animation: rgUp 1.9s var(--ease) 3.25s backwards;
+}
+
+.rg-card {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  padding: clamp(20px, 2.6vw, 26px) clamp(24px, 3.6vw, 38px);
+  border-radius: 20px;
+  border: 1px solid rgba(214, 183, 122, 0.5);
+  background:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cg%20transform='rotate(0%2050%2050)'%3E%3Cg%20fill='none'%20stroke='%23d6b77a'%20stroke-linecap='round'%3E%3Cpath%20d='M12%2058%20L12%2024%20Q12%2012%2024%2012%20L58%2012'%20stroke-opacity='.55'%20stroke-width='2'/%3E%3Cpath%20d='M20%2044%20L20%2027%20Q20%2020%2027%2020%20L44%2020'%20stroke-opacity='.32'%20stroke-width='1.4'/%3E%3C/g%3E%3Ccircle%20cx='28'%20cy='28'%20r='5.2'%20fill='none'%20stroke='%23a03a5c'%20stroke-opacity='.85'%20stroke-width='1.6'/%3E%3Ccircle%20cx='28'%20cy='28'%20r='1.8'%20fill='%23c97b94'%20fill-opacity='.9'/%3E%3Ccircle%20cx='12'%20cy='58'%20r='2'%20fill='%23d6b77a'%20fill-opacity='.7'/%3E%3Ccircle%20cx='58'%20cy='12'%20r='2'%20fill='%23d6b77a'%20fill-opacity='.7'/%3E%3C/g%3E%3C/svg%3E") 5px 5px/84px 84px no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cg%20transform='rotate(90%2050%2050)'%3E%3Cg%20fill='none'%20stroke='%23d6b77a'%20stroke-linecap='round'%3E%3Cpath%20d='M12%2058%20L12%2024%20Q12%2012%2024%2012%20L58%2012'%20stroke-opacity='.55'%20stroke-width='2'/%3E%3Cpath%20d='M20%2044%20L20%2027%20Q20%2020%2027%2020%20L44%2020'%20stroke-opacity='.32'%20stroke-width='1.4'/%3E%3C/g%3E%3Ccircle%20cx='28'%20cy='28'%20r='5.2'%20fill='none'%20stroke='%23a03a5c'%20stroke-opacity='.85'%20stroke-width='1.6'/%3E%3Ccircle%20cx='28'%20cy='28'%20r='1.8'%20fill='%23c97b94'%20fill-opacity='.9'/%3E%3Ccircle%20cx='12'%20cy='58'%20r='2'%20fill='%23d6b77a'%20fill-opacity='.7'/%3E%3Ccircle%20cx='58'%20cy='12'%20r='2'%20fill='%23d6b77a'%20fill-opacity='.7'/%3E%3C/g%3E%3C/svg%3E") calc(100% - 5px) 5px/84px 84px no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cg%20transform='rotate(180%2050%2050)'%3E%3Cg%20fill='none'%20stroke='%23d6b77a'%20stroke-linecap='round'%3E%3Cpath%20d='M12%2058%20L12%2024%20Q12%2012%2024%2012%20L58%2012'%20stroke-opacity='.55'%20stroke-width='2'/%3E%3Cpath%20d='M20%2044%20L20%2027%20Q20%2020%2027%2020%20L44%2020'%20stroke-opacity='.32'%20stroke-width='1.4'/%3E%3C/g%3E%3Ccircle%20cx='28'%20cy='28'%20r='5.2'%20fill='none'%20stroke='%23a03a5c'%20stroke-opacity='.85'%20stroke-width='1.6'/%3E%3Ccircle%20cx='28'%20cy='28'%20r='1.8'%20fill='%23c97b94'%20fill-opacity='.9'/%3E%3Ccircle%20cx='12'%20cy='58'%20r='2'%20fill='%23d6b77a'%20fill-opacity='.7'/%3E%3Ccircle%20cx='58'%20cy='12'%20r='2'%20fill='%23d6b77a'%20fill-opacity='.7'/%3E%3C/g%3E%3C/svg%3E") calc(100% - 5px) calc(100% - 5px)/84px 84px no-repeat,
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cg%20transform='rotate(270%2050%2050)'%3E%3Cg%20fill='none'%20stroke='%23d6b77a'%20stroke-linecap='round'%3E%3Cpath%20d='M12%2058%20L12%2024%20Q12%2012%2024%2012%20L58%2012'%20stroke-opacity='.55'%20stroke-width='2'/%3E%3Cpath%20d='M20%2044%20L20%2027%20Q20%2020%2027%2020%20L44%2020'%20stroke-opacity='.32'%20stroke-width='1.4'/%3E%3C/g%3E%3Ccircle%20cx='28'%20cy='28'%20r='5.2'%20fill='none'%20stroke='%23a03a5c'%20stroke-opacity='.85'%20stroke-width='1.6'/%3E%3Ccircle%20cx='28'%20cy='28'%20r='1.8'%20fill='%23c97b94'%20fill-opacity='.9'/%3E%3Ccircle%20cx='12'%20cy='58'%20r='2'%20fill='%23d6b77a'%20fill-opacity='.7'/%3E%3Ccircle%20cx='58'%20cy='12'%20r='2'%20fill='%23d6b77a'%20fill-opacity='.7'/%3E%3C/g%3E%3C/svg%3E") 5px calc(100% - 5px)/84px 84px no-repeat,
+    radial-gradient(130% 105% at 50% 0%, rgba(54,46,88,0.36) 0%, rgba(16,18,40,0) 54%),
+    radial-gradient(120% 95% at 50% 118%, rgba(94,24,52,0.20) 0%, rgba(16,18,40,0) 56%),
+    linear-gradient(165deg, rgba(22,26,52,0.84) 0%, rgba(10,13,30,0.89) 58%, rgba(14,10,28,0.91) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(1.06);
+  backdrop-filter: blur(12px) saturate(1.06);
+  box-shadow:
+    0 24px 60px rgba(2, 4, 13, 0.55),
+    0 0 46px rgba(214, 183, 122, 0.10),
+    0 0 90px rgba(126, 36, 64, 0.13),
+    inset 0 1px 0 rgba(245, 239, 231, 0.10),
+    inset 0 0 0 1px rgba(236, 217, 174, 0.10),
+    inset 0 22px 38px rgba(4, 6, 16, 0.28),
+    inset 0 -20px 34px rgba(94, 24, 52, 0.12);
+  animation: rgCardIn 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) 3.8s backwards;
+  text-align: left;
+  isolation: isolate;
+}
+/* The second line of the double gold border, inset like fine stationery */
+.rg-card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 13px;
+  border: 1px solid rgba(214, 183, 122, 0.30);
+  pointer-events: none;
+  z-index: 0;
+}
+/* Warm light that sweeps once across the letter after it materialises */
+.rg-card-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.rg-card-sheen::before {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: 0;
+  width: 28%;
+  background: linear-gradient(100deg, transparent 0%, rgba(236, 217, 174, 0.05) 45%, rgba(236, 217, 174, 0.085) 55%, transparent 100%);
+  transform: translateX(-140%) skewX(-14deg);
+  opacity: 0;
+  animation: rgSheen 2.4s ease-in-out 4.8s 1 both;
+}
+@keyframes rgSheen {
+  0% { transform: translateX(-140%) skewX(-14deg); opacity: 0; }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translateX(360%) skewX(-14deg); opacity: 0; }
+}
+@keyframes rgCardIn {
+  0% { opacity: 0; transform: translateY(16px); filter: blur(7px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.rg-card-p {
+  position: relative;
+  z-index: 1;
+  font-family: var(--serif);
+  font-size: clamp(0.94rem, 0.9vw + 0.45rem, 1.03rem);
+  line-height: 1.54;
+  letter-spacing: 0.004em;
+  color: rgba(245, 239, 231, 0.90);
+  max-width: none;
+}
+.rg-card-p + .rg-card-p { margin-top: 0.8em; }
+.rg-card-greet {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.28em;
+  line-height: 1.42;
+  color: #ecd9ae;
+  text-shadow: 0 0 16px rgba(236, 217, 174, 0.25);
+}
+.rg-card-p.rg-card-signoff { margin-top: 1.0em; }
+.rg-card-signoff {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.34em;
+  line-height: 1.38;
+  letter-spacing: 0.01em;
+  color: #efdcae;
+  text-shadow: 0 0 18px rgba(236, 217, 174, 0.38), 0 0 44px rgba(214, 183, 122, 0.20);
+}
+
+@keyframes rgUp {
+  from { opacity: 0; transform: translateY(16px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* ---------- CTA ----------
+   The button's visual treatment is the shared .btn.solid in index.css
+   (this CTA is the reference it was built from, pixel for pixel). Only this
+   scene's spacing and entrance choreography remain here. */
+.rg-cta {
+  margin-top: 6px;
+  animation: rgUp 1.7s var(--ease) 4.55s backwards;
+}
+
+/* ---------- Responsive garden ---------- */
+
+@media (max-width: 1024px) {
+  .rg-bl { width: 66vw; }
+  .rg-ur { width: 42vw; }
+}
+@media (max-width: 640px) {
+  /* Lifted off the bottom edge so the dense heart of the cluster stays in view */
+  .rg-bl { width: 84vw; left: -5%; bottom: 5%; }
+  .rg-ur { width: 48vw; right: -4%; top: -2%; filter: brightness(0.97) saturate(0.92); }
+  .rg-mist { height: 40%; }
+  .scene:has(> .rg-inner) { padding-top: 36px; padding-bottom: calc(var(--nav-h) + 12px); }
+  .rg-inner { gap: 8px; }
+  .rg-name { font-size: clamp(1.8rem, 9vw, 2.15rem); }
+  .rg-heading { font-size: clamp(1.15rem, 6vw, 1.5rem); letter-spacing: 0.18em; margin-right: -0.18em; }
+  .rg-sub { font-size: 1rem; }
+  .rg-card { padding: 16px 16px; background-size: 50px 50px, 50px 50px, 50px 50px, 50px 50px, auto, auto, auto; }
+  .rg-card-p { font-size: 0.82rem; line-height: 1.5; }
+  .rg-card-p + .rg-card-p { margin-top: 0.66em; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .rg-bl { width: 44vw; }
+  .rg-ur { width: 26vw; }
+  .rg-inner { gap: clamp(8px, 1.6vh, 14px); }
+  .rg-name { font-size: clamp(1.8rem, 9vh, 2.8rem); }
+  .rg-heading { font-size: clamp(1.05rem, 4.8vh, 1.5rem); }
+  .rg-sub { font-size: clamp(1.05rem, 4.4vh, 1.3rem); }
+  .rg-card { padding: clamp(12px, 2.4vh, 20px); max-width: 720px; }
+  .rg-card-p { font-size: clamp(0.78rem, 2.2vh, 0.9rem); line-height: 1.45; }
+  .rg-inner .rg-cta { padding: 0.8rem 1.8rem; margin-top: 2px; }
+}
+
+/* ---------- Reduced motion: still garden, instant reveal ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-petals { display: none; }
+  .rg-mist { animation: none; opacity: 0.6; }
+  /* No waiting for the choreography: everything is simply there */
+  .rg-eyebrow, .rg-name, .rg-heading, .rg-rule, .rg-sub, .rg-card, .rg-cta,
+  .rg-bl, .rg-ur { animation-delay: 0s !important; }
+  .rg-card-sheen::before { animation: none; }
+}

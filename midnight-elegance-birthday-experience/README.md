@@ -1,7 +1,7 @@
 # A Night Written in Flowers
 
-A personalised, midnight-themed birthday experience with seven scenes, an interactive flower garden,
-a Polaroid memory gallery, a star wish, a letter and a downloadable A4 PDF keepsake.
+A personalised, midnight-themed birthday experience with six scenes, an interactive flower garden,
+a Polaroid memory gallery, a star wish and a downloadable A4 PDF keepsake.
 
 ## Personalising the experience
 
@@ -11,10 +11,10 @@ Everything personal lives in **`src/config.ts`**. Anything in `[square brackets]
 | --- | --- |
 | Her name, birthday date, your name | `name`, `birthdayDate`, `yourName` |
 | Introduction, birthday message, greeting | `invitationLine1/2`, `birthdayMessage`, `heading` |
+| Invitation card wording | `invitationCardEyebrow`, `invitationCardLine` |
 | Gallery photos and captions | `gallery` (`src`, `caption`, `date`) |
 | Six hidden flower messages | `flowers` (`category`, `prompt`, `message`) |
 | Star wish message | `wishMessage` |
-| Birthday letter | `letterSalutation`, `letterLines`, `letterSignature` |
 | Final message and favourite photo | `finalMessage`, `finalPersonalMessage`, `favouritePhoto` |
 | Music | `musicSrc`, `musicTitle`, `musicArtist`, `musicArtwork` |
 
@@ -42,7 +42,7 @@ Deploy the `dist/` folder to any static host (Netlify, Vercel, GitHub Pages) to 
 
 ## Notes
 
-- Progress (scene, opened flowers, star wish, letter, caption edits) is saved in the browser.
+- Progress (scene, opened flowers, star wish, caption edits) is saved in the browser.
   "Experience it again" clears it.
 - The keepsake PDF is generated entirely in the browser, with no external services.
 - Reduced-motion preferences are respected.

@@ -1,0 +1,616 @@
+/* ==========================================================
+   SCENE 5 — MAKE A WISH: MIDNIGHT ROSE GARDEN
+   Scoped to Scene 5 (.s5 / .s5-*) and imported only by
+   Scene5Wish.tsx, so every other scene and the shared
+   stylesheet are untouched.
+   ========================================================== */
+
+/* ---------- Moonless in this scene ---------- */
+html[data-moon="off"] .ambient .moon,
+html[data-moon="off"] .ambient .moon-halo {
+  animation: none;
+  opacity: 0;
+}
+
+/* ---------- Midnight rose garden framing ---------- */
+.s5-garden-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.s5-roses {
+  position: absolute;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  animation: s5RoseIn 3.2s ease-out both;
+}
+.s5-roses-tl {
+  left: -3%;
+  top: -4%;
+  width: min(28vw, 400px);
+  transform: scaleX(-1);
+  --ro: 0.4;
+  filter: brightness(0.9) saturate(0.95);
+  animation-delay: 0.2s;
+}
+.s5-roses-tr {
+  right: -2.5%;
+  top: -4%;
+  width: min(32vw, 440px);
+  --ro: 0.52;
+  filter: brightness(0.92) saturate(0.96);
+  animation-delay: 0.35s;
+}
+.s5-roses-bl {
+  left: -2.5%;
+  bottom: -3.5%;
+  width: min(54vw, 700px);
+  --ro: 0.5;
+  filter: brightness(0.92) saturate(0.97);
+  animation-delay: 0.5s;
+}
+.s5-roses-br {
+  right: -2.5%;
+  bottom: -3.5%;
+  width: min(32vw, 440px);
+  transform: scaleX(-1);
+  --ro: 0.36;
+  filter: brightness(0.9) saturate(0.95);
+  animation-delay: 0.65s;
+}
+.s5-roses-tl, .s5-roses-tr {
+  -webkit-mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+  mask-image: radial-gradient(ellipse 82% 84% at 84% 16%, #000 34%, rgba(0, 0, 0, 0.55) 60%, transparent 79%);
+}
+.s5-roses-bl, .s5-roses-br {
+  -webkit-mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+  mask-image: radial-gradient(ellipse 80% 85% at 16% 88%, #000 36%, rgba(0, 0, 0, 0.6) 62%, transparent 80%);
+}
+@keyframes s5RoseIn {
+  from { opacity: 0; }
+  to { opacity: var(--ro, 0.5); }
+}
+.s5-mist {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -10%;
+  height: 48%;
+  background:
+    radial-gradient(ellipse 52% 90% at 16% 100%, rgba(168, 184, 228, 0.14), transparent 70%),
+    radial-gradient(ellipse 58% 95% at 52% 108%, rgba(150, 164, 214, 0.1), transparent 72%),
+    radial-gradient(ellipse 48% 90% at 86% 100%, rgba(143, 44, 77, 0.14), transparent 70%);
+  filter: blur(8px);
+  opacity: 0;
+  animation:
+    s5MistFade 3.4s ease-out 0.4s both,
+    s5MistDrift 30s ease-in-out infinite alternate;
+}
+@keyframes s5MistFade {
+  from { opacity: 0; }
+  to { opacity: 0.4; }
+}
+@keyframes s5MistDrift {
+  from { transform: translate3d(-1.6vw, 0, 0); }
+  to { transform: translate3d(1.6vw, -0.8vh, 0); }
+}
+/* Rose petals drifting slowly through the garden air */
+.s5-drift-petal {
+  position: absolute;
+  top: -6%;
+  height: auto;
+  opacity: 0.55;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: brightness(0.95) saturate(1.02);
+  animation: s5PetalFall var(--s5dur, 20s) linear var(--s5delay, 0s) infinite;
+}
+@keyframes s5PetalFall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 0.6; }
+  50% { transform: translate3d(calc(var(--s5dx, 0px) * 0.5 + 16px), 52vh, 0) rotate(170deg); }
+  92% { opacity: 0.5; }
+  100% { transform: translate3d(var(--s5dx, 0px), 108vh, 0) rotate(330deg); opacity: 0; }
+}
+
+/* ---------- Layout & typography ---------- */
+.scene-inner.s5-inner { max-width: 760px; padding-top: clamp(10px, 3vh, 26px); }
+.s5-inner .lead {
+  font-size: clamp(1.35rem, 3.4vw, 1.8rem);
+  line-height: 1.5;
+  max-width: 36ch;
+}
+.s5-inner .s5-prompt {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.02rem, 2.4vw, 1.18rem);
+  line-height: 1.7;
+  color: rgba(245, 239, 231, 0.85);
+  max-width: 44ch;
+  margin-top: 14px;
+}
+
+/* ---------- The wish star zone ---------- */
+.s5-wish-zone {
+  --td: min(52vw, 640px);
+  --angle: 24deg;
+  --destp: 0.86;
+  position: relative;
+  width: min(62vw, 320px);
+  aspect-ratio: 1;
+  margin: clamp(18px, 4vh, 34px) auto 6px;
+}
+.s5-star-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) scale(1);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 201, 122, 0.13) 0%, rgba(232, 201, 122, 0.05) 42%, transparent 68%);
+  pointer-events: none;
+  transition: transform 1.6s var(--ease), opacity 1.6s var(--ease);
+  opacity: 0.75;
+}
+.s5-wish-zone.is-lit .s5-star-halo {
+  transform: translate(-50%, -50%) scale(1.38);
+  opacity: 1;
+}
+.s5-wish-zone.is-shooting .s5-star-halo {
+  transform: translate(-50%, -50%) scale(0.92);
+  opacity: 0.18;
+}
+.s5-wish-zone.is-done .s5-star-halo {
+  transform: translate(-50%, -50%) scale(0.68);
+  opacity: 0;
+}
+.s5-wish-star {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 56%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.s5-wish-star:focus-visible {
+  outline: 1px solid rgba(236, 217, 174, 0.9);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+.s5-wish-star[aria-disabled="true"] { cursor: default; }
+.s5-star-breathe {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: s5StarBreath 5.5s ease-in-out infinite alternate;
+  transition: filter 1.4s var(--ease), transform 1.8s var(--ease), opacity 0.9s var(--ease);
+}
+@keyframes s5StarBreath {
+  from { transform: scale(1); }
+  to { transform: scale(1.03); }
+}
+/* While the wish gathers, the star pulses gently brighter… */
+.s5-wish-star.is-bright .s5-star-breathe {
+  animation: s5WishPulse 0.85s ease-in-out infinite alternate;
+}
+@keyframes s5WishPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.09) rotate(2deg); }
+}
+/* …then it is gone: the star itself becomes the shooting star, and nothing
+   of the ornament remains in its original position afterwards. */
+.s5-wish-star.is-shooting .s5-star-breathe,
+.s5-wish-star.is-done .s5-star-breathe {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.62) rotate(-8deg);
+}
+.s5-star-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 0 14px rgba(232, 201, 122, 0.6)) drop-shadow(0 0 34px rgba(232, 201, 122, 0.22));
+  transition: filter 1.4s var(--ease), transform 1.8s var(--ease);
+}
+.s5-wish-star.is-bright .s5-star-svg {
+  filter: drop-shadow(0 0 18px rgba(243, 226, 179, 0.85)) drop-shadow(0 0 48px rgba(232, 201, 122, 0.4));
+  transform: scale(1.07) rotate(3deg);
+}
+.s5-wish-star.is-done .s5-star-svg {
+  transform: scale(1.03) rotate(1.5deg);
+  filter: drop-shadow(0 0 14px rgba(243, 226, 179, 0.65)) drop-shadow(0 0 36px rgba(232, 201, 122, 0.28));
+}
+/* The blossom ring: petals open around the star as the wish is made */
+.s5-blossom-svg {
+  position: absolute;
+  inset: -16%;
+  width: 132%;
+  height: 132%;
+  overflow: visible;
+  opacity: 0;
+  transform: scale(0.72) rotate(-10deg);
+  transition: opacity 1.8s var(--ease), transform 1.8s var(--ease), filter 1.8s var(--ease);
+  filter: drop-shadow(0 0 8px rgba(232, 201, 122, 0.35));
+  pointer-events: none;
+}
+.s5-wish-star.is-blossom .s5-blossom-svg {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+.s5-wish-star.is-done .s5-blossom-svg {
+  opacity: 0;
+  transform: scale(0.72) rotate(6deg);
+}
+/* The glow where the shooting star landed — the way onward to the keepsake */
+.s5-destination-wrap {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--angle, 24deg));
+  pointer-events: none;
+}
+.s5-destination-glow {
+  position: absolute;
+  left: calc(50% + var(--td, 500px) * var(--destp, 0.86));
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin-left: -60px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 243, 208, 0.42) 0%, rgba(232, 201, 122, 0.18) 45%, transparent 70%);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: s5DestinationPulse 3.2s ease-in-out infinite alternate;
+}
+.s5-destination-glow::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 196, 0.3), rgba(232, 201, 122, 0.08) 55%, transparent 72%);
+  filter: blur(8px);
+}
+.s5-destination-glow:focus-visible {
+  outline: 1px solid rgba(236, 217, 174, 0.9);
+  outline-offset: 4px;
+}
+.s5-destination-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #ffeec2 45%, rgba(232, 201, 122, 0) 78%);
+  box-shadow: 0 0 18px rgba(255, 240, 196, 0.9), 0 0 42px rgba(232, 201, 122, 0.45);
+}
+@keyframes s5DestinationPulse {
+  from { opacity: 0.55; transform: translateY(-50%) scale(0.94); }
+  to { opacity: 0.85; transform: translateY(-50%) scale(1.05); }
+}
+
+/* Particles drifting inward toward the star */
+.s5-inflow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3d0, rgba(216, 185, 120, 0));
+  box-shadow: 0 0 7px rgba(216, 185, 120, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  animation: s5Inflow 5.2s ease-in-out var(--id, 0s) infinite;
+}
+.s5-wish-zone.is-lit .s5-inflow { animation-duration: 2.6s; }
+.s5-wish-zone.is-shooting .s5-inflow,
+.s5-wish-zone.is-done .s5-inflow { animation: none; opacity: 0; }
+@keyframes s5Inflow {
+  0% { opacity: 0; transform: translate(calc(-50% + var(--ox, 0px)), calc(-50% + var(--oy, 0px))) scale(0.6); }
+  30% { opacity: 0.85; }
+  85% { opacity: 0.5; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1); }
+}
+/* Particles blooming outward when the wish is made */
+.s5-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+.s5-burst-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6da, rgba(232, 201, 122, 0.25));
+  box-shadow: 0 0 9px rgba(232, 201, 122, 0.85);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+.s5-burst.go .s5-burst-dot {
+  animation: s5BurstOut 2.6s cubic-bezier(0.17, 0.67, 0.3, 1) var(--bd, 0ms) both;
+}
+@keyframes s5BurstOut {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  16% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, 0px))) scale(1.15); }
+}
+/* ---------- The shooting star ----------
+   A concentrated luminous head with a long, soft, tapered champagne-gold
+   trail, shedding fine sparks that kindle along its path and fade away. */
+.s5-path-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.s5-path-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6da, rgba(232, 201, 122, 0));
+  box-shadow: 0 0 8px rgba(232, 201, 122, 0.8);
+  opacity: 0;
+  transform: rotate(var(--angle, 24deg)) translateX(calc(var(--td, 500px) * var(--p, 0.5))) translateY(var(--perp, 0px)) scale(0.6);
+}
+.s5-path-sparks.go .s5-path-spark {
+  animation: s5PathSpark 3.3s ease-out var(--pd, 0s) both;
+}
+@keyframes s5PathSpark {
+  0% { opacity: 0; transform: rotate(var(--angle, 24deg)) translateX(calc(var(--td, 500px) * var(--p, 0.5))) translateY(var(--perp, 0px)) scale(0.45); }
+  14% { opacity: 0.95; }
+  55% { opacity: 0.5; transform: rotate(var(--angle, 24deg)) translateX(calc(var(--td, 500px) * var(--p, 0.5))) translateY(calc(var(--perp, 0px) * 1.35)) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--angle, 24deg)) translateX(calc(var(--td, 500px) * var(--p, 0.5))) translateY(calc(var(--perp, 0px) * 1.7)) scale(1.2); }
+}
+.s5-shooter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.s5-shooter.go {
+  animation: s5ShootTravel 3.3s cubic-bezier(0.16, 0.62, 0.22, 1) both;
+}
+@keyframes s5ShootTravel {
+  0% { opacity: 0; transform: rotate(var(--angle, 24deg)) translateX(0); }
+  7% { opacity: 1; }
+  26% { transform: rotate(var(--angle, 24deg)) translateX(calc(var(--td, 500px) * 0.15)); }
+  58% { transform: rotate(var(--angle, 24deg)) translateX(calc(var(--td, 500px) * 0.58)); }
+  84% { opacity: 1; transform: rotate(var(--angle, 24deg)) translateX(calc(var(--td, 500px) * 0.9)); }
+  100% { opacity: 0; transform: rotate(var(--angle, 24deg)) translateX(var(--td, 500px)); }
+}
+.s5-shooter-trail {
+  position: absolute;
+  right: 6px;
+  top: 0;
+  transform-origin: right center;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+}
+.s5-shooter.go .s5-shooter-trail {
+  animation: s5TrailGrow 3.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+.s5-shooter-trail-halo {
+  width: min(360px, calc(var(--td, 500px) * 0.6));
+  height: 14px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent, rgba(232, 201, 122, 0.16) 62%, rgba(255, 246, 218, 0.42));
+  filter: blur(6px);
+}
+.s5-shooter-trail-taper {
+  width: min(330px, calc(var(--td, 500px) * 0.55));
+  height: 8px;
+  transform: translateY(-50%);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  background: linear-gradient(90deg, transparent, rgba(232, 201, 122, 0.3) 68%, rgba(255, 240, 196, 0.75));
+  filter: blur(1px);
+}
+.s5-shooter-trail-core {
+  width: min(310px, calc(var(--td, 500px) * 0.52));
+  height: 3px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, transparent, rgba(232, 201, 122, 0.35) 55%, rgba(255, 246, 218, 0.92));
+  box-shadow: 0 0 10px rgba(232, 201, 122, 0.45);
+}
+@keyframes s5TrailGrow {
+  0% { opacity: 0; }
+  16% { opacity: 1; }
+  72% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+.s5-shooter-spark {
+  position: absolute;
+  left: var(--sx, -60px);
+  top: var(--sy, 0px);
+  width: var(--ss, 3px);
+  height: var(--ss, 3px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6da, rgba(232, 201, 122, 0));
+  box-shadow: 0 0 7px rgba(232, 201, 122, 0.85);
+  animation: s5SparkTwinkle 1.05s ease-in-out var(--sd, 0s) infinite alternate;
+}
+@keyframes s5SparkTwinkle {
+  from { opacity: 0.25; transform: translateX(0) scale(0.7); }
+  to { opacity: 1; transform: translateX(-10px) scale(1.3); }
+}
+.s5-shooter-head {
+  position: absolute;
+  right: -30px;
+  top: 0;
+  width: 74px;
+  height: 44px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.s5-head-halo {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 196, 0.55), rgba(232, 201, 122, 0.16) 55%, transparent 72%);
+  filter: blur(5px);
+}
+.s5-head-flare {
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  width: 62px;
+  height: 9px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 196, 0.8) 58%, #ffffff);
+  filter: blur(1.2px);
+  opacity: 0.9;
+}
+.s5-head-core {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #fff3cf 38%, rgba(240, 209, 132, 0.8) 60%, transparent 74%);
+  box-shadow: 0 0 16px rgba(255, 243, 207, 0.95), 0 0 40px rgba(232, 201, 122, 0.55);
+  filter: blur(0.3px);
+}
+
+/* ---------- Wish message ---------- */
+.s5-wish-message {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding-top: 6px;
+}
+.s5-wish-message .muted { font-family: var(--serif); font-style: italic; font-size: 1.05rem; margin: 0; }
+.s5-follow-line {
+  margin: 8px 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: rgba(240, 224, 182, 0.78);
+}
+.s5-hold {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.12rem;
+  color: rgba(240, 224, 182, 0.85);
+  animation: s5HoldIn 0.9s var(--ease) both;
+}
+@keyframes s5HoldIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.s5-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  animation: s5HoldIn 1.2s var(--ease) both;
+}
+.s5-wish-text {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+  line-height: 1.5;
+  color: #f3e2b3;
+  max-width: 30ch;
+  text-shadow: 0 0 22px rgba(232, 201, 122, 0.25);
+}
+.s5-follow-hint {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.08rem;
+  color: rgba(240, 224, 182, 0.85);
+}
+.s5-hint-spark {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6da, rgba(232, 201, 122, 0.4));
+  box-shadow: 0 0 10px rgba(232, 201, 122, 0.85);
+  animation: s5HintSpark 2.6s ease-in-out infinite alternate;
+}
+@keyframes s5HintSpark {
+  from { opacity: 0.45; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1.25); }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .s5-roses-bl { width: 66vw; }
+  .s5-roses-tr { width: 42vw; }
+  .s5-roses-tl, .s5-roses-br { width: 34vw; }
+}
+@media (max-width: 680px) {
+  .s5-roses-bl { width: 84vw; left: -5%; bottom: 5%; }
+  .s5-roses-tr { width: 48vw; right: -4%; top: -2%; }
+  .s5-roses-tl { width: 40vw; --ro: 0.32; }
+  .s5-roses-br { width: 40vw; --ro: 0.28; }
+  .s5-wish-zone { width: min(68vw, 280px); margin-top: 22px; }
+  .s5-wish-message { min-height: 170px; }
+  .s5-wish-zone { --td: 48vw; --destp: 0.76; }
+  .s5-destination-glow { width: 96px; height: 96px; margin-left: -48px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .s5-wish-zone { width: min(40vh, 240px); margin-top: 8px; --td: 54vw; --destp: 0.8; }
+  .s5-wish-message { min-height: 120px; }
+  .s5-roses-bl { width: 44vw; }
+  .s5-roses-tr { width: 26vw; }
+  .s5-roses-tl, .s5-roses-br { width: 24vw; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .s5-roses { opacity: var(--ro, 0.5); }
+  .s5-mist { animation: none; opacity: 0.4; }
+  .s5-drift-petal { display: none; }
+  .s5-star-breathe, .s5-star-svg, .s5-blossom-svg,
+  .s5-hold, .s5-done { animation: none !important; }
+  .s5-inflow { display: none; }
+  .s5-burst-dot { display: none; }
+  .s5-shooter { display: none; }
+  .s5-path-sparks { display: none; }
+  .s5-destination-glow { animation: none !important; opacity: 0.7; }
+  .s5-hint-spark { animation: none; }
+  .s5-star-halo { transition: none; }
+  .s5-blossom-svg { transition: none; }
+  .s5-wish-star.is-bright .s5-star-svg,
+  .s5-wish-star.is-done .s5-star-svg { transform: none; }
+}
