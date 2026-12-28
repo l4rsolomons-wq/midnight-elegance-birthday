@@ -7,6 +7,83 @@
  * ============================================================
  */
 
+import mem01 from "./assets/memories/IMG_20211118_105558.jpg";
+import mem02 from "./assets/memories/IMG_20211209_135108.jpg";
+import mem03 from "./assets/memories/IMG_20220126_095759.jpg";
+import mem04 from "./assets/memories/IMG_20220221_151032.jpg";
+import mem05 from "./assets/memories/IMG_20220311_134002.jpg";
+import mem06 from "./assets/memories/IMG_20220328_152643.jpg";
+import mem07 from "./assets/memories/IMG_20220404_080801.jpg";
+import mem08 from "./assets/memories/2022-04-20-15-50-51-936.jpg";
+import mem09 from "./assets/memories/2022-04-22-14-01-56-042.jpg";
+import mem10 from "./assets/memories/2022-05-27-08-38-38-609.jpg";
+import mem11 from "./assets/memories/2022-05-31-12-47-39-908.jpg";
+import mem12 from "./assets/memories/IMG_20220906_142313.jpg";
+import mem13 from "./assets/memories/IMG_20220908_154830.jpg";
+import mem14 from "./assets/memories/2022-12-01-10-36-05-723.jpg";
+import mem15 from "./assets/memories/2022-12-01-10-40-20-404.jpg";
+import mem16 from "./assets/memories/2022-12-01-10-42-02-600.jpg";
+import mem17 from "./assets/memories/IMG_20230113_090036.jpg";
+import mem18 from "./assets/memories/IMG_20230113_090047.jpg";
+import mem19 from "./assets/memories/IMG_20230315_093649.jpg";
+import mem20 from "./assets/memories/2023-05-04-16-02-46-005.jpg";
+import mem21 from "./assets/memories/2023-05-12-15-36-25-453.jpg";
+import mem22 from "./assets/memories/IMG_20240526_200728.jpg";
+import mem23 from "./assets/memories/IMG-20241201-WA0008.jpg";
+import mem24 from "./assets/memories/IMG_20241213_165505.jpg";
+import mem25 from "./assets/memories/IMG-20250227-WA0015.jpg";
+import mem26 from "./assets/memories/IMG-20250503-WA0009.jpg";
+import mem27 from "./assets/memories/IMG_20250712_110922.jpg";
+import mem28 from "./assets/memories/IMG-20250726-WA0003.jpg";
+import mem29 from "./assets/memories/IMG_20250803_153307.jpg";
+import mem30 from "./assets/memories/IMG_20251102_152647.jpg";
+import mem31 from "./assets/memories/IMG-20251228-WA0011.jpg";
+import mem32 from "./assets/memories/IMG-20261115-WA0000.jpg";
+import mem33 from "./assets/memories/IMG-20261115-WA0001.jpg";
+import mem34 from "./assets/memories/IMG-20261115-WA0002.jpg";
+import mem35 from "./assets/memories/IMG-20261115-WA0004.jpg";
+import mem36 from "./assets/memories/IMG-20261225-WA0013.jpg";
+
+/** The 36 uploaded memory photographs, in chronological order by filename date. */
+const MEMORY_PHOTOS = [
+  mem01,
+  mem02,
+  mem03,
+  mem04,
+  mem05,
+  mem06,
+  mem07,
+  mem08,
+  mem09,
+  mem10,
+  mem11,
+  mem12,
+  mem13,
+  mem14,
+  mem15,
+  mem16,
+  mem17,
+  mem18,
+  mem19,
+  mem20,
+  mem21,
+  mem22,
+  mem23,
+  mem24,
+  mem25,
+  mem26,
+  mem27,
+  mem28,
+  mem29,
+  mem30,
+  mem31,
+  mem32,
+  mem33,
+  mem34,
+  mem35,
+  mem36,
+];
+
 export type FlowerCategory =
   | "APPRECIATION"
   | "LAUGHTER"
@@ -16,7 +93,7 @@ export type FlowerCategory =
   | "SURPRISE";
 
 export interface GalleryPhoto {
-  /** Path inside /public, e.g. "/photos/01.jpg". Leave "" to show a placeholder card. */
+  /** Imported image URL (from src/assets/memories). Empty shows a placeholder card. */
   src: string;
   caption: string;
   date?: string;
@@ -56,153 +133,153 @@ export const config = {
   /* ---------- Scene 3: Memory gallery ---------- */
   galleryIntro: "A few photographs, kept like pressed flowers.",
   /**
-   * Photos of her, and of the two of you together.
-   * Put image files in /public/photos/ and set `src`.
+   * Photos of her, and of the two of you together (src/assets/memories/,
+   * imported above as MEMORY_PHOTOS in chronological order).
    * Leave `src` empty to show a placeholder card (you can also upload in the app).
    */
   gallery: [
     {
-      src: "",
+      src: MEMORY_PHOTOS[0],
       caption: "A moment worth remembering.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[1],
       caption: "One of those days I'll never forget.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[2],
       caption: "A little reminder of the memories we've made.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[3],
       caption: "Kept safe, like a pressed flower.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[4],
       caption: "A day that still makes me smile.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[5],
       caption: "Laughter, light, and you.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[6],
       caption: "One for the heart to keep.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[7],
       caption: "A golden hour, held a little longer.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[8],
       caption: "Here — and worth remembering.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[9],
       caption: "A moment worth remembering.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[10],
       caption: "One of those days I'll never forget.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[11],
       caption: "A little reminder of the memories we've made.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[12],
       caption: "Kept safe, like a pressed flower.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[13],
       caption: "A day that still makes me smile.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[14],
       caption: "Laughter, light, and you.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[15],
       caption: "One for the heart to keep.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[16],
       caption: "A golden hour, held a little longer.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[17],
       caption: "Here — and worth remembering.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[18],
       caption: "A moment worth remembering.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[19],
       caption: "One of those days I'll never forget.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[20],
       caption: "A little reminder of the memories we've made.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[21],
       caption: "Kept safe, like a pressed flower.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[22],
       caption: "A day that still makes me smile.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[23],
       caption: "Laughter, light, and you.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[24],
       caption: "One for the heart to keep.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[25],
       caption: "A golden hour, held a little longer.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[26],
       caption: "Here — and worth remembering.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[27],
       caption: "A moment worth remembering.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[28],
       caption: "One of those days I'll never forget.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[29],
       caption: "A little reminder of the memories we've made.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[30],
       caption: "Kept safe, like a pressed flower.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[31],
       caption: "A day that still makes me smile.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[32],
       caption: "Laughter, light, and you.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[33],
       caption: "One for the heart to keep.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[34],
       caption: "A golden hour, held a little longer.",
     },
     {
-      src: "",
+      src: MEMORY_PHOTOS[35],
       caption: "Here — and worth remembering.",
     },
   ] as GalleryPhoto[],

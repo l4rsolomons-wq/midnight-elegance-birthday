@@ -3,14 +3,16 @@ import { fileURLToPath } from "url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { viteSingleFile } from "vite-plugin-singlefile";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), viteSingleFile()],
+  // Relative base so the built site works from any static host path
+  // (e.g. a GitHub Pages project subpath) and from the Arena preview.
+  base: "./",
+  plugins: [react(), tailwindcss()],
   server: {
     host: "0.0.0.0",
     allowedHosts: true,
