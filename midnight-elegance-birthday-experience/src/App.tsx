@@ -3,6 +3,7 @@ import { config, SCENE_TITLES } from "./config";
 import { defaultProgress, loadProgress, saveProgress } from "./lib/storage";
 import type { Progress, SceneProps } from "./lib/storage";
 import { useMusic } from "./lib/useMusic";
+import { preloadGalleryImages } from "./lib/preloadGallery";
 import { usePrefersReducedMotion } from "./lib/hooks";
 import Ambient from "./components/Ambient";
 import MusicPlayer from "./components/MusicPlayer";
@@ -38,6 +39,14 @@ export default function App() {
   // Keep the document title in sync
   useEffect(() => {
     document.title = "A Night Written in Flowers";
+  }, []);
+
+  // Warm the Scene 3 gallery in the background while the opening scenes are
+  // enjoyed: idle-scheduled, batched and low priority, so the envelope
+  // animation and first paint are never delayed. Entering the gallery then
+  // reuses the cached WebPs instead of downloading them on demand.
+  useEffect(() => {
+    preloadGalleryImages(config.gallery.map((p) => p.src));
   }, []);
 
   const effectiveView = transitionTo ?? view;

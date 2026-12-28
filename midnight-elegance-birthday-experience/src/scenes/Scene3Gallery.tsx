@@ -275,16 +275,21 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
   });
   const [ratios, setRatios] = useState<Record<number, number>>({});
   const [lightbox, setLightbox] = useState(false);
+  const [lbReady, setLbReady] = useState(false);
 
   const swipe = useRef<{ x: number } | null>(null);
   const suppressClick = useRef(false);
-  const selRef = useRef(selected);
+  const scrollerRef = useRef<HTMLElement | null>(null);
+  const galleryScrollRef = useRef<number | null>(null);
+  const openedIndexRef = useRef(0);
   const tileRefs = useRef(new Map<number, HTMLButtonElement>());
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const lightboxRef = useRef<HTMLDivElement | null>(null);
 
+  /* Each photograph starts unrevealed in the lightbox and fades in as soon
+     as its image is ready (usually instant once preloaded). */
   useEffect(() => {
-    selRef.current = selected;
+    setLbReady(false);
   }, [selected]);
 
   useEffect(() => {
@@ -297,17 +302,31 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
 
   const step = (d: number) => {
     if (count === 0) return;
-    setSelected((selRef.current + d + count) % count);
+    setSelected((sel) => (sel + d + count) % count);
   };
 
   const openAt = (i: number) => {
+    // Remember exactly where the gallery was scrolled to, so closing the
+    // viewer returns the visitor to the same spot.
+    const scroller = tileRefs.current.get(i)?.closest(".scene") as HTMLElement | null;
+    if (scroller) {
+      scrollerRef.current = scroller;
+      galleryScrollRef.current = scroller.scrollTop;
+    }
+    openedIndexRef.current = i;
     setSelected(i);
     setLightbox(true);
   };
 
   const closeLightbox = () => {
     setLightbox(false);
-    requestAnimationFrame(() => tileRefs.current.get(selRef.current)?.focus());
+    requestAnimationFrame(() => {
+      const scroller = scrollerRef.current;
+      if (scroller && galleryScrollRef.current !== null) {
+        scroller.scrollTop = galleryScrollRef.current;
+      }
+      tileRefs.current.get(openedIndexRef.current)?.focus({ preventScroll: true });
+    });
   };
 
   /* While the lightbox is open: lock background scrolling, move focus in,
@@ -318,6 +337,9 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
     const prevOverflow = sc?.style.overflow ?? "";
     if (sc) sc.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
+    /* Hide the shared scene navigation while the viewer is open, so its
+       Back/Next and dots never compete with the photograph controls. */
+    document.documentElement.classList.add("is-hidden-nav");
     closeBtnRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
@@ -348,6 +370,7 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
       window.removeEventListener("keydown", onKey);
       if (sc) sc.style.overflow = prevOverflow;
       document.documentElement.style.overflow = "";
+      document.documentElement.classList.remove("is-hidden-nav");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lightbox]);
@@ -541,7 +564,18 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
           <figure className="mem3-lb-figure" key={selected}>
             <span className={src ? "mem3-lb-window" : "mem3-lb-window mem3-lb-placeholder"}>
               {src ? (
-                <img src={src} alt={photo.alt || caption} draggable={false} decoding="async" fetchPriority="high" onLoad={measure(selected)} />
+                <img
+                  src={src}
+                  alt={photo.alt || caption}
+                  draggable={false}
+                  decoding="async"
+                  fetchPriority="high"
+                  className={lbReady ? "is-ready" : undefined}
+                  onLoad={(e) => {
+                    measure(selected)(e);
+                    setLbReady(true);
+                  }}
+                />
               ) : (
                 placeholderFor(selected)
               )}
