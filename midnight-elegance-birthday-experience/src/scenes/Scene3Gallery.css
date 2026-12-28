@@ -390,6 +390,16 @@
   width: auto;
   height: auto;
 }
+/* Graceful reveal: the print fades in once its image is ready instead of
+   popping in (usually already cached from the background preload). The
+   reduced-motion block below disables the transition. */
+.mem3-lb-window img {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.mem3-lb-window img.is-ready {
+  opacity: 1;
+}
 .mem3-lb-window .mem3-placeholder { min-height: min(52vh, 420px); }
 .mem3-lb-window.mem3-lb-placeholder {
   width: min(88vw, 760px, calc((100vh - 212px) * var(--ar, 0.8)));
