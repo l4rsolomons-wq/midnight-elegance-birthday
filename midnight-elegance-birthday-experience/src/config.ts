@@ -344,12 +344,13 @@ export const config = {
   restartButton: "Experience it again",
 
   /* ---------- Music ----------
-   * Place your audio file in /public/music/ and set `musicSrc`,
-   * e.g. "/music/favourite-song.mp3". Leave "" and no audio will play.
+   * The birthday soundtrack (public/audio/). BASE_URL keeps the path
+   * correct under the GitHub Pages project subpath. Playback starts
+   * with the wax-seal click in Scene 1 (see useMusic).
    */
-  musicSrc: "",
-  musicTitle: "[Favourite song title]",
-  musicArtist: "[Artist name]",
+  musicSrc: `${import.meta.env.BASE_URL}audio/bruno_mars_risk_it_all_high_quality_instrumental_mp3_10933.mp3`,
+  musicTitle: "Risk It All",
+  musicArtist: "Bruno Mars (Instrumental)",
   /** Optional album artwork path in /public. Leave "" for the placeholder artwork. */
   musicArtwork: "",
 };
