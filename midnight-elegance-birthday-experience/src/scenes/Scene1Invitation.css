@@ -128,8 +128,8 @@
   animation: fadeIn 1.6s var(--ease) 1.2s both;
 }
 @keyframes invWords {
-  from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
 }
 .inv.is-open .inv-intro { opacity: 0; visibility: hidden; }
 
@@ -309,6 +309,9 @@
 }
 .inv-seal:hover:not(:disabled) { scale: 1.035; }
 .inv-seal:active:not(:disabled) { scale: 0.975; }
+@media (hover: none) {
+  .inv-seal:hover:not(:disabled) { scale: none; }
+}
 .inv-seal::before {
   content: "";
   position: absolute;

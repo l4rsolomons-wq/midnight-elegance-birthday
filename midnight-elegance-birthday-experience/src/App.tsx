@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { config, SCENE_TITLES } from "./config";
-import { defaultProgress, loadProgress, saveProgress } from "./lib/storage";
+import { defaultProgress, saveProgress, PROGRESS_KEY } from "./lib/storage";
 import type { Progress, SceneProps } from "./lib/storage";
 import { useMusic } from "./lib/useMusic";
 import { preloadGalleryImages } from "./lib/preloadGallery";
@@ -19,8 +19,10 @@ const TRANSITION_MS = 1150;
 const LAST_SCENE = SCENE_TITLES.length - 1;
 
 export default function App() {
-  const [progress, setProgress] = useState<Progress>(() => loadProgress());
-  const [view, setView] = useState<number>(() => loadProgress().scene);
+  // Every visit starts from the beginning: state always initializes fresh
+  // (Scene 1, closed envelope) and never reads saved progress back.
+  const [progress, setProgress] = useState<Progress>(defaultProgress);
+  const [view, setView] = useState<number>(0);
   const [transitionTo, setTransitionTo] = useState<number | null>(null);
   const [wishFresh, setWishFresh] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -31,7 +33,20 @@ export default function App() {
   const timer = useRef<number | undefined>(undefined);
   const music = useMusic(config.musicSrc);
 
-  // Persist progress whenever it changes
+  // Fresh start on every visit: wipe any saved progress (ours or a previous
+  // version's) so a reload, a new tab or a reopened link can never resume
+  // mid-experience. In-session navigation is unaffected.
+  useEffect(() => {
+    try {
+      window.localStorage.removeItem(PROGRESS_KEY);
+      window.localStorage.removeItem("night-written-in-flowers:gallery-index:v1");
+    } catch {
+      /* storage unavailable — there is nothing to clear */
+    }
+  }, []);
+
+  // Persist progress whenever it changes (in-session record only; it is
+  // cleared again on the next visit and never restored on load)
   useEffect(() => {
     saveProgress(progress);
   }, [progress]);
