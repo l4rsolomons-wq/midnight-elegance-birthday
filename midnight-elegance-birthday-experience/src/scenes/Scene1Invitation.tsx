@@ -10,7 +10,7 @@ import "./Scene1Invitation.css";
 type Phase = "closed" | "opening" | "open";
 
 /** Milestone after the seal is pressed. Keep in step with the delays in Scene1Invitation.css. */
-const SETTLED_MS = 4800;
+const SETTLED_MS = 3400;
 
 /** Short names are set larger; long ones step down so they always fit the card and envelope */
 const nameScale = Math.max(0.5, Math.min(1.25, 13 / Math.max(1, config.name.length)));

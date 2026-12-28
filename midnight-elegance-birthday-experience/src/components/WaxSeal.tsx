@@ -76,7 +76,7 @@ const pieces = shards.map(({ shape, centre }, i) => {
     "--dy": `${(82 + dy * 0.65 + wobble(i + 60) * 16).toFixed(1)}%`,
     "--turn": `${(dx * 0.85 + wobble(i + 80) * 20).toFixed(1)}deg`,
     "--tilt": `${(wobble(i + 100) * 0.7).toFixed(2)}`,
-    "--delay": `${(0.45 + Math.abs(wobble(i + 120)) * 0.12 + (dy < 0 ? 0.05 : 0)).toFixed(2)}s`,
+    "--delay": `${(0.34 + Math.abs(wobble(i + 120)) * 0.12 + (dy < 0 ? 0.05 : 0)).toFixed(2)}s`,
     "--dur": `${(0.95 + Math.abs(wobble(i + 140)) * 0.25).toFixed(2)}s`,
   };
 });
