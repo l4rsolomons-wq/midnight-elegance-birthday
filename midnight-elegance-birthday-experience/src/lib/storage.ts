@@ -25,11 +25,11 @@ export const defaultProgress: Progress = {
   captions: {},
 };
 
-const KEY = "night-written-in-flowers:v1";
+export const PROGRESS_KEY = "night-written-in-flowers:v1";
 
 export function loadProgress(): Progress {
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = window.localStorage.getItem(PROGRESS_KEY);
     if (!raw) return defaultProgress;
     const parsed = JSON.parse(raw) as Partial<Progress>;
     const merged = { ...defaultProgress, ...parsed };
@@ -45,7 +45,7 @@ export function loadProgress(): Progress {
 
 export function saveProgress(progress: Progress): void {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(progress));
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
   } catch {
     /* Storage unavailable (private mode / quota) — progress simply won't persist. */
   }
@@ -53,7 +53,7 @@ export function saveProgress(progress: Progress): void {
 
 export function clearProgress(): void {
   try {
-    window.localStorage.removeItem(KEY);
+    window.localStorage.removeItem(PROGRESS_KEY);
   } catch {
     /* ignore */
   }

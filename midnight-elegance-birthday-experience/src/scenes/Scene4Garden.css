@@ -204,39 +204,39 @@ html[data-moon="off"] .ambient .moon-halo {
   animation: s4StemGrow 1.15s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s both;
 }
 @keyframes s4StemGrow {
-  from { clip-path: inset(97% 0 0 0); filter: brightness(0.6) saturate(0.7); }
-  to { clip-path: inset(42% 0 0 0); filter: brightness(1.02) saturate(1.03); }
+  from { clip-path: inset(97% 0 0 0); }
+  to { clip-path: inset(42% 0 0 0); }
 }
 .s4 .flower-card.is-blooming .s4-lay-leaf {
   animation: s4LeafUnfurl 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) 0.65s both;
 }
 @keyframes s4LeafUnfurl {
-  from { opacity: 0; transform: scale(0.94) rotate(-1deg); filter: blur(2px) brightness(0.75); }
-  to { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0) brightness(1.02) saturate(1.03); }
+  from { opacity: 0; transform: scale(0.94) rotate(-1deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 .s4 .flower-card.is-blooming .s4-lay-head {
   animation: s4HeadOpen 1.7s cubic-bezier(0.22, 0.61, 0.36, 1) 0.8s both;
 }
 @keyframes s4HeadOpen {
-  from { clip-path: inset(14% 30% 58% 30%); filter: blur(12px) brightness(0.5) saturate(0.6); opacity: 0.4; transform: scale(1.07) rotate(-1deg); }
-  55% { filter: blur(3px) brightness(1.1); opacity: 1; }
-  to { clip-path: inset(0 0 42% 0); filter: blur(0) brightness(1.02) saturate(1.03); transform: scale(1) rotate(0deg); }
+  from { clip-path: inset(14% 30% 58% 30%); opacity: 0.4; transform: scale(1.07) rotate(-1deg); }
+  55% { opacity: 1; }
+  to { clip-path: inset(0 0 42% 0); transform: scale(1) rotate(0deg); }
 }
 .s4 .flower-card.is-blooming .s4-photo-sunflower .s4-lay-head {
   animation-name: s4HeadOpenSun;
 }
 @keyframes s4HeadOpenSun {
-  from { clip-path: inset(12% 22% 62% 48%); filter: blur(10px) brightness(0.55) saturate(0.65); opacity: 0.45; transform: scale(1.06); }
-  55% { filter: blur(2px) brightness(1.08); opacity: 1; }
-  to { clip-path: inset(0 0 50% 44%); filter: blur(0) brightness(1.02) saturate(1.03); transform: scale(1); }
+  from { clip-path: inset(12% 22% 62% 48%); opacity: 0.45; transform: scale(1.06); }
+  55% { opacity: 1; }
+  to { clip-path: inset(0 0 50% 44%); transform: scale(1); }
 }
 .s4 .flower-card.is-blooming .s4-lay-head2 {
   animation: s4Head2Open 1.25s cubic-bezier(0.22, 0.61, 0.36, 1) 1.45s both;
 }
 @keyframes s4Head2Open {
-  from { clip-path: inset(26% 68% 60% 22%); filter: blur(10px) brightness(0.55) saturate(0.65); opacity: 0.4; transform: scale(1.07); }
-  55% { filter: blur(2px) brightness(1.08); opacity: 1; }
-  to { clip-path: inset(8% 52% 42% 6%); filter: blur(0) brightness(1.02) saturate(1.03); transform: scale(1); }
+  from { clip-path: inset(26% 68% 60% 22%); opacity: 0.4; transform: scale(1.07); }
+  55% { opacity: 1; }
+  to { clip-path: inset(8% 52% 42% 6%); transform: scale(1); }
 }
 .s4 .flower-card.is-blooming .flower-glow-ring {
   animation: s4Glow 2.2s ease-out both;
@@ -350,11 +350,11 @@ html[data-moon="off"] .ambient .moon-halo {
 }
 .s4-overlay .message-card > * { position: relative; z-index: 1; }
 @keyframes s4CardIn {
-  from { opacity: 0; transform: translateY(16px) scale(0.985); filter: blur(3px); }
-  to { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes s4CardOut {
-  to { opacity: 0; transform: translateY(12px) scale(0.99); filter: blur(3px); }
+  to { opacity: 0; transform: translateY(12px) scale(0.99); }
 }
 .s4-overlay .message-card.is-closing { animation: s4CardOut 0.36s ease-in both; }
 @keyframes s4OverlayOut {
@@ -375,8 +375,8 @@ html[data-moon="off"] .ambient .moon-halo {
   pointer-events: none;
 }
 @keyframes s4FlowerIn {
-  from { opacity: 0; transform: translateY(10px); filter: blur(2px) drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45)); }
-  to { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45)); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
 }
 .s4-overlay .message-card .eyebrow {
   font-size: 0.7rem;
@@ -538,9 +538,9 @@ html[data-moon="off"] .ambient .moon-halo {
   animation: s4LogoDissolve 1.3s ease-out both;
 }
 @keyframes s4LogoDissolve {
-  0% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); }
-  35% { opacity: 0.8; transform: scale(1.06); filter: blur(0.6px) brightness(1.35); }
-  100% { opacity: 0; transform: scale(1.18) rotate(2deg); filter: blur(5px) brightness(1.5); }
+  0% { opacity: 1; transform: scale(1); }
+  35% { opacity: 0.8; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.18) rotate(2deg); }
 }
 /* Fine champagne particles the line art dissolves into as it blooms */
 .s4-burst {
@@ -644,8 +644,8 @@ html[data-moon="off"] .ambient .moon-halo {
   animation: s4LitBreath 7s ease-in-out infinite alternate;
 }
 @keyframes s4LitBreath {
-  from { filter: brightness(1.04) drop-shadow(0 10px 22px rgba(216, 185, 120, 0.18)); }
-  to { filter: brightness(1.1) drop-shadow(0 12px 26px rgba(216, 185, 120, 0.27)); }
+  from { scale: 1; }
+  to { scale: 1.012; }
 }
 
 /* ---------- Final bouquet: the six flowers gather ---------- */
@@ -762,9 +762,9 @@ html[data-moon="off"] .ambient .moon-halo {
   filter: brightness(0.97) saturate(1.03);
 }
 @keyframes s4BouquetPhoto {
-  0% { opacity: 0; transform: scale(1.05); filter: blur(5px) brightness(1.12); }
+  0% { opacity: 0; transform: scale(1.05); }
   45% { opacity: 0.75; }
-  100% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); }
+  100% { opacity: 1; transform: scale(1); }
 }
 .s4-bouquet-halo {
   position: absolute;
@@ -822,17 +822,14 @@ html[data-moon="off"] .ambient .moon-halo {
   0% {
     opacity: 0;
     transform: translate(calc(-50% + var(--bsx, 0%)), var(--bsy, 0%)) rotate(var(--bsr, 0deg)) scale(0.8);
-    filter: brightness(1.35) blur(3px);
   }
   22% { opacity: 1; }
   80% {
     transform: translateX(-50%) translateY(calc(var(--bty, 0%) - 1.2%)) rotate(calc(var(--btr, 0deg) + var(--bsettle, 1deg)));
-    filter: brightness(1.08) blur(0);
   }
   100% {
     opacity: 0;
     transform: translateX(-50%) translateY(var(--bty, 0%)) rotate(var(--btr, 0deg)) scale(0.92);
-    filter: brightness(1.06) blur(3px);
   }
 }
 .s4-bouquet-sunflower { --bw: 74%; --bz: 3; --btr: -10deg; --bty: 6%; --bbot: 10%; --bsettle: -1.2deg; --bsx: -115%; --bsy: 16%; --bsr: -24deg; --bdelay: 0.10s; }
@@ -1033,8 +1030,8 @@ html[data-moon="off"] .ambient .moon-halo {
   box-shadow: 0 0 10px rgba(216, 185, 120, 0.5);
 }
 @keyframes s4SecretPanelIn {
-  from { opacity: 0; transform: translateY(12px); filter: blur(2px); }
-  to { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
 }
 .s4-secret-panel::before {
   content: "";
@@ -1050,14 +1047,15 @@ html[data-moon="off"] .ambient .moon-halo {
   width: 46px;
   height: 46px;
   margin: 0 auto 10px;
+  filter: drop-shadow(0 0 9px rgba(243, 226, 179, 0.5));
   animation:
     s4SeedIn 1.5s var(--ease) 0.15s both,
     s4SeedBreath 5s ease-in-out 1.7s infinite alternate;
 }
 .s4-secret-star svg { width: 100%; height: 100%; display: block; }
 @keyframes s4SeedIn {
-  from { opacity: 0; transform: scale(0.78); filter: blur(2px) brightness(1.6) drop-shadow(0 0 14px rgba(243, 226, 179, 0.8)); }
-  to { opacity: 1; transform: scale(1); filter: blur(0) brightness(1) drop-shadow(0 0 7px rgba(232, 201, 122, 0.45)); }
+  from { opacity: 0; transform: scale(0.78); }
+  to { opacity: 1; transform: scale(1); }
 }
 .s4-secret-eyebrow {
   margin: 0 0 12px;
@@ -1123,11 +1121,12 @@ html[data-moon="off"] .ambient .moon-halo {
   display: block;
   width: 100%;
   height: 100%;
+  filter: drop-shadow(0 0 9px rgba(243, 226, 179, 0.5));
   animation: s4SeedBreath 4.5s ease-in-out infinite alternate;
 }
 @keyframes s4SeedBreath {
-  from { transform: scale(1); filter: drop-shadow(0 0 5px rgba(232, 201, 122, 0.35)); }
-  to { transform: scale(1.035); filter: drop-shadow(0 0 13px rgba(243, 226, 179, 0.65)); }
+  from { transform: scale(1); }
+  to { transform: scale(1.035); }
 }
 .s4-seed-dust {
   position: absolute;

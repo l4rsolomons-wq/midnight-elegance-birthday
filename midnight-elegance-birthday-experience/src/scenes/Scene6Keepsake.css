@@ -196,8 +196,8 @@ html[data-moon="off"] .ambient .moon-halo {
   animation: s6IntroIn 1.4s var(--ease) 0.35s both;
 }
 @keyframes s6IntroIn {
-  from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ---------- The keepsake print ---------- */
@@ -214,13 +214,13 @@ html[data-moon="off"] .ambient .moon-halo {
   animation: s6PrintIn 1.9s var(--ease) both;
 }
 @keyframes s6PrintIn {
-  from { opacity: 0; transform: translateY(18px) scale(0.965); filter: blur(8px); }
-  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  from { opacity: 0; transform: translateY(18px) scale(0.965); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .s6-rise { animation: s6RiseIn 1.25s var(--ease) both; }
 @keyframes s6RiseIn {
-  from { opacity: 0; transform: translateY(12px); filter: blur(4px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* The supplied birthday-card artwork, shown whole at its natural aspect ratio */

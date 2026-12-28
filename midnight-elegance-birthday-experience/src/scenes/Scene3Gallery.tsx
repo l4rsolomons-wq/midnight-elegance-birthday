@@ -257,22 +257,14 @@ const LIFTS = [7, -3, 10, -7, 2, 9, -5, 4, -8, 5];
 const SHIFTS = [-3, 2, -5, 4, 0, -2, 5, -4, 3, -1];
 const ZPATTERN = [4, 2, 5, 1, 3, 5, 2, 4, 1, 3];
 
-/** Last-viewed photograph position survives leaving and returning */
-const INDEX_KEY = "night-written-in-flowers:gallery-index:v1";
-
 /** Scene 3 — Photo Memories: thirty-six keepsakes in an overlapping Polaroid collage */
 export default function Scene3Gallery({ progress, go }: SceneProps) {
   const photos = config.gallery;
   const count = photos.length;
 
-  const [selected, setSelected] = useState<number>(() => {
-    try {
-      const v = Number(window.localStorage.getItem(INDEX_KEY));
-      return Number.isFinite(v) && v >= 0 && v < count ? Math.floor(v) : 0;
-    } catch {
-      return 0;
-    }
-  });
+  // Always starts at the first photograph: the viewer never reopens in a
+  // previous position (fresh-start policy in App).
+  const [selected, setSelected] = useState<number>(0);
   const [ratios, setRatios] = useState<Record<number, number>>({});
   const [lightbox, setLightbox] = useState(false);
   const [lbReady, setLbReady] = useState(false);
@@ -290,14 +282,6 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
      as its image is ready (usually instant once preloaded). */
   useEffect(() => {
     setLbReady(false);
-  }, [selected]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(INDEX_KEY, String(selected));
-    } catch {
-      /* storage unavailable — position simply won't persist */
-    }
   }, [selected]);
 
   const step = (d: number) => {
@@ -340,6 +324,7 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
     /* Hide the shared scene navigation while the viewer is open, so its
        Back/Next and dots never compete with the photograph controls. */
     document.documentElement.classList.add("is-hidden-nav");
+    document.documentElement.classList.add("lb-open");
     closeBtnRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
@@ -371,6 +356,7 @@ export default function Scene3Gallery({ progress, go }: SceneProps) {
       if (sc) sc.style.overflow = prevOverflow;
       document.documentElement.style.overflow = "";
       document.documentElement.classList.remove("is-hidden-nav");
+      document.documentElement.classList.remove("lb-open");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lightbox]);

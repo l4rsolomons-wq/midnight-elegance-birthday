@@ -180,9 +180,9 @@ html[data-moon="off"] .ambient .moon-halo {
   animation: rgName 2.4s cubic-bezier(0.19, 0.61, 0.22, 1) 1s backwards;
 }
 @keyframes rgName {
-  0% { opacity: 0; letter-spacing: 0.17em; filter: blur(10px); transform: translateY(18px); }
-  55% { opacity: 1; filter: blur(0); }
-  100% { opacity: 1; letter-spacing: 0.05em; filter: blur(0); transform: translateY(0); }
+  0% { opacity: 0; transform: translateY(18px); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 .rg-heading {
@@ -195,8 +195,8 @@ html[data-moon="off"] .ambient .moon-halo {
   animation: rgHeading 2.1s var(--ease) 2.3s backwards;
 }
 @keyframes rgHeading {
-  0% { opacity: 0; letter-spacing: 0.32em; filter: blur(7px); transform: translateY(10px); }
-  100% { opacity: 1; letter-spacing: 0.22em; filter: blur(0); transform: translateY(0); }
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 .rg-rule {
@@ -279,9 +279,9 @@ html[data-moon="off"] .ambient .moon-halo {
   100% { transform: translateX(360%) skewX(-14deg); opacity: 0; }
 }
 @keyframes rgCardIn {
-  0% { opacity: 0; transform: translateY(16px); filter: blur(7px); }
-  60% { opacity: 1; filter: blur(0); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  0% { opacity: 0; transform: translateY(16px); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0); }
 }
 .rg-card-p {
   position: relative;
@@ -314,8 +314,8 @@ html[data-moon="off"] .ambient .moon-halo {
 }
 
 @keyframes rgUp {
-  from { opacity: 0; transform: translateY(16px); filter: blur(5px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* ---------- CTA ----------
